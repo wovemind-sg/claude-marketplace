@@ -213,7 +213,7 @@
               "value": "60 s",
               "label": "between checks",
               "icon": "clock",
-              "note": "for up to 6 hours, in the background"
+              "note": "at most; a GitHub PR event wakes it sooner; runs in the background"
             },
             {
               "value": "6 h",

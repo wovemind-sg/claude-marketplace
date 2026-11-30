@@ -24,7 +24,7 @@ Drive one pull request to merged. You watch it, and whenever it needs a hand —
 
 ## 2. Poll
 
-Run the poller **in the background** (it sleeps between polls; you get re-invoked when it exits):
+Run the poller **in the background** (you get re-invoked when it exits). Between polls it waits with `gh event listen`, so a PR event (check suite completed, head changed, merge conflict, state change, review) wakes it immediately. That needs `gh` ≥ 2.105.0 and access to the GitHub Event Streams preview; without them it silently falls back to sleeping `60` seconds between polls. `BEHIND` and commit statuses send no event, so the interval stays as a safety net either way:
 
 ```bash
 bash ${CLAUDE_PLUGIN_ROOT}/skills/monitor-pr/scripts/wait_pr.sh <pr> 60 6 [finalize-pr]

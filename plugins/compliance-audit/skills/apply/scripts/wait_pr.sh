@@ -16,9 +16,12 @@ pr=$1; iv=${2:-60}; deadline=$(( $(date +%s) + ${3:-6} * 3600 )); need=${4:-}
 url=$(gh pr view "$pr" --json url -q .url 2>/dev/null)
 events=com.github.pull_request.state.changed.v1,com.github.pull_request.head.changed.v1,com.github.pull_request.merge_conflict.v1,com.github.pull_request.check_suite.status.changed.v1,com.github.pull_request.review.submitted.v1
 nap() {
+  [ -n "$url" ] || url=$(gh pr view "$pr" --json url -q .url 2>/dev/null)
   case $url in https://github.com/*)
-    gh event listen --resource "$url" --event "$events" --timeout "${iv}s" >/dev/null 2>&1
-    case $? in 0|8) return ;; esac ;;  # 0 = event, 8 = timeout; anything else = unsupported, sleep
+    gh event listen --resource "$url" --event "$events" --count 1 --timeout "${iv}s" >/dev/null 2>&1
+    # 0 = event: pause so the PR's API state catches up and event bursts don't hammer the API.
+    # 8 = timeout. Anything else = unsupported, sleep.
+    case $? in 0) sleep 5; return ;; 8) return ;; esac ;;
   esac
   sleep "$iv"
 }

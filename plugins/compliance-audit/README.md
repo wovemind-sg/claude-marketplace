@@ -123,7 +123,7 @@ All Python 3 stdlib, in `skills/audit/scripts/`. Each detector has a `--selftest
 | Script | Usage | Output |
 |---|---|---|
 | `parse_cards.py` | `parse_cards.py <report.html>` / `--selftest` | JSON list of cards: `id`, `sid` (title slug, the db key for status and answers), `severity`, `risk`, `title`, `sections`, `questions`. |
-| `wait_pr.sh` | `wait_pr.sh <pr> [interval=60] [max-hours=6]` | Polls a PR, waking early on `gh event listen` events when available; exit 0 merged, 10 behind/conflicting, 20 closed, 30 check failed, 40 timed out. |
+| `wait_pr.sh` | `wait_pr.sh <pr> [interval=60] [max-hours=6] [required-status]` | Polls a PR, waking early on `gh event listen` events when available; exit 0 merged, 10 behind/conflicting, 20 closed, 30 check failed, 40 timed out, 50 required status missing. |
 
 `detect_signals.py` skips tests, comment lines, Markdown prose, lockfiles, virtualenvs, `node_modules`, build output and `.claude/` worktrees, so evidence points at shipped code.
 

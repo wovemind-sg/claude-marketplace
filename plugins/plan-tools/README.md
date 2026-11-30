@@ -241,7 +241,7 @@ Usage:
 
 ### `/plan-tools:monitor-pr`
 
-Babysits an open PR until it merges. Polls in the background; when a check fails it fixes the root cause (or reruns once if flaky) and pushes; when the base branch moves it merges the base in, resolves conflicts keeping both sides' intent, and pushes; when the base branch requires the `finalize-pr` status and the head lacks it, runs `/plan-tools:finalize-pr` and makes sure the status lands on the pushed head. Never force-pushes or merges the PR itself — offers to enable auto-merge if it's off. Stops and asks when stuck (PR closed, fork, dirty tree, same check failing 3 times, conflict needing a product decision).
+Babysits an open PR until it merges. Polls in the background, waking on PR events via `gh event listen` when available (`gh` ≥ 2.105.0 plus the GitHub Event Streams preview), else sleeping between polls; when a check fails it fixes the root cause (or reruns once if flaky) and pushes; when the base branch moves it merges the base in, resolves conflicts keeping both sides' intent, and pushes; when the base branch requires the `finalize-pr` status and the head lacks it, runs `/plan-tools:finalize-pr` and makes sure the status lands on the pushed head. Never force-pushes or merges the PR itself — offers to enable auto-merge if it's off. Stops and asks when stuck (PR closed, fork, dirty tree, same check failing 3 times, conflict needing a product decision).
 
 Usage:
 

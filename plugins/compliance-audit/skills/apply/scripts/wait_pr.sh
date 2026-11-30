@@ -11,7 +11,7 @@
 # Wake-up: where `gh event listen` works (gh >= 2.105.0, GitHub Event Streams preview, github.com PRs),
 # a PR event ends the wait early; the interval is then only a safety net (BEHIND and commit statuses
 # send no event). Anything else (old gh, no preview access, GHE) falls back to plain sleep.
-set -u
+set -uo pipefail
 pr=$1; iv=${2:-60}; deadline=$(( $(date +%s) + ${3:-6} * 3600 )); need=${4:-}
 url=$(gh pr view "$pr" --json url -q .url 2>/dev/null)
 events=com.github.pull_request.state.changed.v1,com.github.pull_request.head.changed.v1,com.github.pull_request.merge_conflict.v1,com.github.pull_request.check_suite.status.changed.v1,com.github.pull_request.review.submitted.v1
@@ -31,7 +31,7 @@ q='[.state, .mergeStateStatus,
       | $c == "FAILURE" or $c == "ERROR" or $c == "CANCELLED" or $c == "TIMED_OUT" or $c == "ACTION_REQUIRED")
       | (.name // .context)] | join(","))] | @tsv'
 while :; do
-  if out=$(gh pr view "$pr" --json state,mergeStateStatus,statusCheckRollup --jq "$q" 2>&1); then
+  if out=$(gh pr view "$pr" --json state,mergeStateStatus,statusCheckRollup --jq "$q" 2>/dev/null | tail -n1); then
     IFS=$'\t' read -r state merge ok failed <<<"$out"
     case $state in
       MERGED) echo merged; exit 0 ;;
@@ -41,7 +41,7 @@ while :; do
     case $merge in BEHIND|DIRTY) echo "$merge"; exit 10 ;; esac
     [ -n "$need" ] && [[ $ok != *",$need,"* ]] && { echo "missing status: $need"; exit 50; }
   else
-    echo "gh error (retrying): $out" >&2
+    echo "gh error (retrying)" >&2
   fi
   [ "$(date +%s)" -ge "$deadline" ] && { echo "timeout: state=${state:-?} merge=${merge:-?}"; exit 40; }
   nap

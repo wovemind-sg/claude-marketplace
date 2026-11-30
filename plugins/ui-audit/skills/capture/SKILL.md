@@ -1,6 +1,6 @@
 ---
 name: capture
-description: Capture before/after screenshots and short clips of the UI changes in a branch or PR, flag unintended visual changes, and publish a reviewable audit page as a Claude artifact or on Cloudflare Pages. Use whenever the user wants screenshots of UI changes, a visual audit, a visual regression check, a UI diff for a PR, before/after images, or to "show reviewers what the UI looks like", whenever templates, components, styles, screens or front-end code changed and reviewers need to see the result, and when /plan-tools:finalize-pr asks for a UI audit. Works for web (Playwright, desktop and mobile emulation) and, for Capacitor/Expo apps, simulators and emulators. Also use it to set up, refresh or inspect the `.ui-audit/` config and manifest in a repo.
+description: Capture before/after screenshots and short clips of the UI changes in a branch or PR, flag unintended visual changes, and publish a reviewable audit page as a Claude artifact or on Cloudflare Pages. Use whenever the user wants screenshots of UI changes, a visual audit, a visual regression check, a UI diff for a PR, before/after images, or to "show reviewers what the UI looks like", whenever templates, components, styles, screens or front-end code changed and reviewers need to see the result, and when /plan-tools:finalize-pr asks for a UI audit. Works for web (Playwright, desktop, tablet and mobile emulation, portrait and landscape, Chromium and WebKit) and, for Capacitor/Expo apps, simulators and emulators. Also use it to set up, refresh or inspect the `.ui-audit/` config and manifest in a repo.
 argument-hint: "[--platforms web,ios,android] [--baseline base+head|head-only|head+base-related] [--full] [--pr N] [--publish artifact|cloudflare] [--themes light|light+dark] [--unattended] [--model <name>]"
 ---
 
@@ -15,10 +15,11 @@ Scripts live in `${CLAUDE_SKILL_DIR}/scripts/` (if that variable is not set, the
 | `scripts/dep_hash.py` | which screens changed since a sha, shared-file ripple flags, new hashes |
 | `scripts/diff_images.py` | pixel diff base vs head with masks, overlay images, changed % |
 | `scripts/build_report.py` | audit `index.html`, `report.md`, `history.json` from a spec |
+| `scripts/capture.py` | web capture of every screen, state, viewport and theme for base and head in one parallel pass |
 
 References, read only when the step says so:
 - `references/config-schema.md`: config and manifest schemas, first-run interview, screen discovery, token-saving rules (step 0 and whenever you edit them).
-- `references/web.md`: playwright-cli capture flow, viewports and mobile emulation, stable stills, states, motion clips (step 4 for web).
+- `references/web.md`: the `capture.py` call and the playwright-cli steps it runs, viewports and mobile emulation, stable stills, states, motion clips (step 4 for web).
 - `references/native.md`: Capacitor/Expo simulator and emulator capture (step 4 when a native platform is selected).
 - `references/ripple-reasoning.md`: finding screens the dependency graph misses (step 3).
 - `references/hosting.md`: choosing the target, publishing as a Claude artifact or to Cloudflare Pages, history migration, fallback, PR link format (step 6).
@@ -31,11 +32,10 @@ Never commit or push anything yourself, with one exception: step 0 may commit th
 
 Capture runs are long and mostly repetitive, and every screenshot, snapshot and shell output lands in context. Spawn subagents with `model: haiku` for the mechanical parts so the main session keeps only the results. Haiku is reliable when the task is a fixed recipe with a checkable output; it is not reliable at open-ended judgment, so keep that yourself (or use Sonnet).
 
+Web replay is not delegated: it is one `capture.py` call (step 4), which also checks file existence and widths.
+
 Use Haiku (one subagent per platform, or per batch of screens) for:
-- Replaying recorded recipes from the manifest in step 4: start the app, set viewport and emulation, visit each screen/state, save PNGs to the agreed layout, record clips for flagged motion items.
 - Native boot/install/launch/screenshot loops from `references/native.md`.
-- Checking that every expected file exists with the expected viewport width.
-- Running the scripts in steps 3 and 5 when you only need their JSON, and assembling the spec from `diff_images.py` output for items you have already classified.
 
 Keep on the main model (or Sonnet), never Haiku:
 - First-run setup, screen discovery, and writing or refreshing recipes (step 0, and a recipe step that no longer matches).
@@ -52,7 +52,7 @@ Why: every later step depends on knowing how to start the app and what the scree
 - Read `.ui-audit/config.json` and `.ui-audit/manifest.json` at the repo root. Their schemas are in `references/config-schema.md`.
 - The run is unattended when AskUserQuestion is unavailable or `--unattended` is passed (the caller already asked everything). Then take every answer from the user's prompt and otherwise use the defaults in `references/config-schema.md`; write the config and manifest yourself and say which defaults you chose.
 - Dark mode is web-only and opt-in through `dark_mode` in the config. On first run, and when `dark_mode` is absent (`false` means the user declined: do not ask again), check whether the project has it (detection in `references/config-schema.md`) and offer to enable it (with `--unattended`, do not offer; leave `dark_mode` absent).
-- If the config is missing, run the first-run interview from that file with AskUserQuestion (with `--unattended`, skip the interview and the screen-list confirmation and use the defaults), discover screens from the router/templates, confirm the list with the user, write the config, then build the manifest (deps and shared files per screen) and run `dep_hash.py` once to seed hashes. The first run is a full sweep: every screen is captured (step 3 `--full`).
+- If the config is missing, run the first-run interview from that file with AskUserQuestion (it offers desktop, tablet and mobile, portrait or both orientations, Chromium or Chromium and WebKit; with `--unattended`, skip the interview and the screen-list confirmation and use the defaults), discover screens from the router/templates, confirm the list with the user, write the config, then build the manifest (deps and shared files per screen) and run `dep_hash.py` once to seed hashes. The first run is a full sweep: every screen is captured (step 3 `--full`).
 - If only the manifest is missing or stale, rebuild entries incrementally (new or changed files only). Drop manifest `screens` entries whose name is no longer in config (renamed or removed), and remove those names from every `shared` list. For a rename, seed the new name from the old entry (same deps and recipes, no `hash`) before dropping it. Do this before step 3.
 
 ### 1. Determine scope
@@ -64,13 +64,13 @@ Why: incremental runs should only look at what changed since the last audit.
 - Record `BASE`, `LAST`, `HEAD`, and whether this is incremental. Also determine the PR number (`gh pr view --json number`, or from `--pr`); it is needed to publish.
 
 ### 2. Ask the per-run questions
-Why: the user knows which platforms and comparison they care about; the cost differs a lot. Skip a question only when the argument already answers it (`--platforms`, `--baseline`, `--publish`, `--themes`). Use AskUserQuestion. With `--unattended`, ask nothing: use the arguments, else the config and the defaults in `references/config-schema.md`, and do not offer dark mode (`dark_mode` stays absent, so a later attended run offers it).
+Why: the user knows which platforms and comparison they care about; the cost differs a lot. Skip a question only when the argument already answers it (`--platforms`, `--baseline`, `--publish`, `--themes`). Ask all the remaining questions together in one AskUserQuestion call (it takes at most 4; when 5 remain, ask the viewports one in a second call). With `--unattended`, ask nothing: use the arguments, else the config and the defaults in `references/config-schema.md`, and do not offer dark mode (`dark_mode` stays absent, so a later attended run offers it).
 - **Platforms**, only if more than one is enabled in config: which to capture this run (for example web, iOS simulator, Android emulator). Native captures are slower, so let the user pick.
 - **Baseline mode**, always (default `base+head`):
   - `base+head`: capture the old version and the new version of every affected screen, then show only screens that really changed, side by side with a diff overlay. This is the default because reviewers see exactly what moved, and it is the only mode that can find unintended changes.
   - `head-only`: capture only the new version. Fastest and cheapest, no diff and no way to tell what changed. Everything is tagged `needs_review`. Use for brand new UIs or when the base cannot run.
   - `head+base-related`: capture the new version of all affected screens but the old version only for screens whose own files changed. Faster than the default on large apps, but unintended ripples on other screens are shown without a before image, so they are tagged `needs_review`.
-- **Viewports**: confirm the configured ones (default desktop and mobile). Mobile is browser emulation on web.
+- **Viewports**: confirm the configured ones (default desktop and mobile; new setups also get tablet), with the configured `orientations` (portrait, landscape) and, on web, `web.browsers` (Chromium, WebKit). Mobile and tablet are browser emulation on web; each landscape or extra-browser variant is captured into its own folder (`mobile-landscape`, `mobile-webkit`) and roughly doubles the capture time.
 - **Publish target**, unless `--publish` is given or the run is unattended: `Claude artifact` (private until shared from claude.ai) or `Cloudflare Pages` (behind a password on a private repo), with the config's `hosting.target` (default `artifact`) preselected. Details in `references/hosting.md`.
 - **Themes**, unless `--themes` is given, only if config has a `dark_mode` object (web only): `light+dark` (default) or `light` only. Dark doubles the captures, so offer `light` for quick runs.
 
@@ -92,12 +92,13 @@ Why: capturing everything is slow and noisy; capturing too little hides ripples.
 
 ### 4. Capture
 Why: pixels are the evidence. Base and head must be captured under identical conditions or the diff is noise.
-- Delegate the replay to Haiku subagents as described above; capture new or broken recipes yourself.
-- Web: follow `references/web.md` (base from a git worktree at `BASE`, head from the working tree, same seed and storage state, desktop and mobile, states from the manifest recipes, motion rules).
+- Web: follow `references/web.md`. Start the base server (git worktree at `BASE`) and the head server (working tree) together, same seed and storage state, then run `capture.py` once with both `--side` values; it captures every selected screen, state, viewport and theme in parallel. It can take minutes: run it with a long Bash `timeout` or in the background. `head-only`: pass only `--side head`. `head+base-related`: run two calls at the same time into the same `$WORK`, `--side head` with every selected screen and `--side base --screens <screens whose own files changed>`.
+- On `failed` entries: take a snapshot to fix the recipe (`references/web.md` "States"), update the manifest, and rerun only those items with `--only <key> ...` (the `key` of each failed entry). A base failure on a state whose feature does not exist at `BASE` is expected: treat that item as `added`. `not_found` lists routes that answered 404 (no shot taken; on base, the page did not exist yet, see step 3.5). Motion clips are captured by hand (`references/web.md` "Motion").
+- Native: delegate the boot and screenshot loops to Haiku subagents as described above.
 - Native (Capacitor, Expo/React Native): follow `references/native.md`. Tell the user it is untested on real apps.
 - Always capture base fresh. In `head-only` mode skip base entirely.
-- Layout everywhere: `<side>/<screen>/<viewport>/<state>.png`. Dark captures are the same states with a `--dark` suffix (`default--dark.png`), so the scripts, history and audit page need no theme support: a dark item is just a state. How to switch themes is in `references/web.md`.
-- After each default `goto`, record the final URL (`playwright-cli eval "location.href"`) and save the page text (`eval "document.body.innerText"` to `<state>.txt`) for the reasons in step 5. If the final URL equals an already captured screen's route, do not capture it: add `{screen, route, to}` to the spec `redirects` and the config suggestion "merge <screen> into <target>".
+- Layout everywhere: `<side>/<screen>/<viewport>/<state>.png`, where `<viewport>` includes any orientation and browser suffix (`mobile-landscape-webkit`), so landscape and WebKit captures are just more viewports to the scripts and the page. Dark captures are the same states with a `--dark` suffix (`default--dark.png`), so the scripts, history and audit page need no theme support: a dark item is just a state. How to switch themes is in `references/web.md`.
+- `capture.py` saves each state's page text as `<state>.txt` next to its PNG, for the reasons in step 5. A default state whose final URL is another selected screen's route is not kept: the script lists it in `redirects` as `{side, screen, route, to}`. Copy each `side: head` entry's `screen`, `route` and `to` into the spec `redirects` and add the config suggestion "merge <screen> into <target>". A `side: base` entry with no head entry for that screen means the page moved at head: it gets no spec redirect and no merge suggestion; its head shot has no base image, so the card is `added` and its reason says the route redirected at base.
 - Sources of flakiness (animations, fonts, clocks, random data) are handled in `references/web.md`. If a screen cannot be made stable, mask it in config rather than ignoring noisy diffs.
 
 ### 5. Compare and classify

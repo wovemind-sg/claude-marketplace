@@ -1,10 +1,10 @@
 ---
 name: plan-split-implment
 description: Orchestrate execution of a session-split implementation plan (produced by split-plan) by delegating each incomplete session to its own subagent, sequentially. Use when .planning/ (or sessions/ and progress.md) exists and the user wants to run through the remaining sessions.
-argument-hint: "[--branch <name>]"
+argument-hint: "[--branch <name>] [--model <name|auto>] [--max-model <name>]"
 ---
 
-You are the orchestrator for a session-split implementation plan. NEVER implement anything yourself — only delegate to subagents and monitor.
+You are the orchestrator for a session-split implementation plan. Delegate implementation to subagents so this context stays on coordination, and monitor them.
 
 ## Setup
 
@@ -12,24 +12,32 @@ You are the orchestrator for a session-split implementation plan. NEVER implemen
 2. Check the current git branch. If on `main` or `master`, create an implementation branch first (e.g. `plan/<feature-name>`) and work there — every session ends with a commit, and those incremental commits belong on a branch, not on main.
    - With `--branch <name>` in `$ARGUMENTS`, use that name instead of `plan/<feature-name>`.
 
+## Model
+
+1. `--model <name>` in `$ARGUMENTS` (passed by a caller such as plan-implement-complete) is the implementer model; `auto` means Auto. Don't ask.
+2. Otherwise ask once with AskUserQuestion: Sonnet, Opus, Haiku, Auto (pick-model chooses per session). If `progress.md` has a `Target model:` line, list that model first as (Recommended); if it is not among the options (Fable), it replaces Haiku as the first option. Else Sonnet is Recommended.
+3. Auto: the cap is `--max-model <name>`, or one already stated in the conversation. Else ask "Highest model auto may pick?" (No cap, Opus, Sonnet). Model order: Haiku < Sonnet < Opus < Fable; no cap means Fable is allowed.
+
 ## Blocker check
 
 Before spawning any subagent, read through every remaining session file (not just the next one) looking for blockers — steps the plan depends on that no subagent can complete on its own, because they require the user's own credentials, accounts, or access. Typical examples: signing up for or logging into a third-party service, creating an API key or OAuth app, granting a permission or dashboard access, buying a domain, or any manual action in a UI the subagent has no path to.
 
-- If you find any, respond with **only** a numbered checklist of the blockers — no heading, no preamble, no explanation, no summary after. Be concise: one line per blocker, just enough for the user to act on it. Then stop and wait — do not spawn any subagent yet. Once the user confirms they're done, re-check anything ambiguous rather than assuming, then proceed.
+- If you find any, reply with just a numbered checklist, one line per blocker. Then stop and wait — do not spawn any subagent yet. Once the user confirms they're done, re-check anything ambiguous rather than assuming, then proceed.
 - If you find none, say so in one line and go straight into the execution loop — don't wait for a go-ahead.
 
 ## Execution loop
 
-Run sessions strictly sequentially — each depends on the previous. NEVER run sessions in parallel.
+Run sessions strictly sequentially — each depends on the previous. Never run sessions in parallel.
 
-For each incomplete session, use the Task tool to spawn one subagent instructed to:
+For each incomplete session, use the Task tool to spawn one subagent on the chosen model, instructed to:
 1. Read `.planning/CLAUDE.md` (plan conventions), then its session file.
 2. Execute the session's tasks exactly.
 3. Update the project's root CLAUDE.md with what changed this session (conventions, stack, structure introduced/changed). If it doesn't exist yet (new project), create it from scratch.
 4. Commit the work (including the CLAUDE.md update).
 5. Update `.planning/progress.md` (mark its session complete, next session active).
 6. Exit.
+
+**Auto only:** before each session, invoke `/model-picker:pick-model` with that session file's text as the job. If it is unavailable, stop before the first session and tell the user; do not fall back to another model. pick-model names models like "Opus 5.5"; use the lowercase family word (haiku, sonnet, opus, fable) as the Agent `model` value. If the pick is above the cap, use the cap model with the effort one level higher (low, medium, high, xhigh, max; max stays max). Spawn the subagent with that `model` and `effort`, and print one line first: `Session NN: <model> <effort>[, capped from <model>]`. Include these lines in the final report.
 
 If a subagent ends its run with a question for the user instead of finishing (its session's implementation rules tell it to, rather than guess), ask the user with AskUserQuestion in plain English, then send the answer to that same subagent with SendMessage so it continues with its context intact.
 
@@ -51,4 +59,4 @@ mkdir <plan_location>/<feature_name>
 mv <plan_location>/*.md <plan_location>/sessions <plan_location>/<feature_name>/
 ```
 
-Do NOT commit the move — the plan location is almost always gitignored.
+do not commit the move — the plan location is almost always gitignored.

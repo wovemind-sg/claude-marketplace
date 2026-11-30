@@ -9,7 +9,7 @@ claude plugin marketplace add wovemind-sg/claude-marketplace
 /plugin install plan-tools@wovemind
 ```
 
-Installing plan-tools also installs the plugins it depends on: `ntfy`, `fastapi-template` and `htmx-vs-alpine`.
+Installing plan-tools also installs the plugins it depends on: `ntfy`, `fastapi-template`, `htmx-vs-alpine` and `model-picker` (used by the Auto implementer model).
 
 ## Requirements
 
@@ -37,10 +37,10 @@ These are the team conventions the skills assume. Each one can be changed with t
 |---|---|---|
 | Deferred work goes into GitHub issues labeled `ai` | `write-issue`, `impl-issue`, `impl-issue-lite`, `drain-issues`, `finalize-pr`, `convert-residual` | `--label <name>` |
 | Plan work happens on a branch named `plan/<feature-name>` | `plan-split-implment`, `plan-implement-complete` | `--branch <name>` |
-| Sub-agents run on the `sonnet` model | `impl-issue`, `impl-issue-lite`, `drain-issues` (model word in the arguments, e.g. `opus`); `finalize-pr` (`--model <name>`); `create-webapp`, `create-app` and `plan-implement-complete` ask you up front | see each skill |
+| Sub-agents run on the `sonnet` model | `impl-issue`, `impl-issue-lite`, `drain-issues` (model word in the arguments, e.g. `opus`); `finalize-pr` (`--model <name>`); `create-webapp`, `create-app`, `plan-split-implment` and `plan-implement-complete` ask you up front (answer `Auto` to let `/model-picker:pick-model` choose per session, optionally capped); `split-plan` shapes sessions for a model word (`haiku`, `sonnet`, `opus`, `fable`) | see each skill |
 | A finished PR gets a `finalize-pr` commit status, and a UI audit gets a `ui-audit` status | `finalize-pr`, `monitor-pr` | fixed; a branch rule can require `finalize-pr` |
 | A PR whose designer review still fails gets the label `ui-risky` | `finalize-pr` | only runs when `designer_ui_review` is on |
-| New web apps use FastAPI + Jinja2 + HTMX + Alpine.js, deployed to Railway, with OpenRouter `openai/gpt-4o-mini` | `create-webapp` | `--host generic`, `--ai-model <model id>` |
+| New web apps use FastAPI + Jinja2 + HTMX + Alpine.js, deployed to Railway, with OpenRouter `anthropic/claude-haiku-5.5` | `create-webapp` | `--host generic`, `--ai-model <model id>` |
 | New mobile apps use Expo + React Native + expo-router, built and shipped with EAS | `create-app` | fixed |
 | Auto-merge uses an allowed merge method: `plan-implement-complete` prefers squash, `monitor-pr` asks when more than one is allowed | `plan-implement-complete`, `monitor-pr` | the repository's merge settings |
 
@@ -71,19 +71,19 @@ To work through deferred issues labeled `backlog` instead of `ai`:
 
 ### `/plan-tools:create-webapp`
 
-Bootstraps a brand-new FastAPI + Jinja2 + HTMX + Alpine.js web app end to end. Gathers the feature list, an optional design reference, whether the app also ships as iOS/Android apps (then a Capacitor WebView shell loading the deployed server is planned and built too, per the `capacitor-core` skills), and the planning/implementing models. Decides which parts of the `fastapi-template` stack to scaffold (Postgres/Alembic, Redis, OpenRouter, Google login, arq), collects only the `.env` values those parts need, writes `.env` + `.env.example` and gitignores `.env`, then tests every external dependency (DB, Redis, API keys, toolchain) so the implementer never stalls. Spawns a `Plan` subagent (following `plan-helper`; its open decisions are relayed to the user via `AskUserQuestion` and answered back with `SendMessage`) to write the plan into `.planning/SPEC.md`, runs `split-plan` directly under `.planning/`, and after the user approves per-session commits, hands off to `plan-split-implment` (split) or a single implementing subagent (not split). Client-side choices follow `htmx-vs-alpine`.
+Bootstraps a brand-new FastAPI + Jinja2 + HTMX + Alpine.js web app end to end. Gathers the feature list, an optional design reference, whether the app also ships as iOS/Android apps (then a Capacitor WebView shell loading the deployed server is planned and built too, per the `capacitor-core` skills), the planning/implementing models, and the `plan-helper` question level for the planner. Decides which parts of the `fastapi-template` stack to scaffold (Postgres/Alembic, Redis, OpenRouter, Google login, arq), collects only the `.env` values those parts need, writes `.env` + `.env.example` and gitignores `.env`, then tests every external dependency (DB, Redis, API keys, toolchain) so the implementer never stalls. Spawns a `Plan` subagent (following `plan-helper`; its open decisions are relayed to the user via `AskUserQuestion` and answered back with `SendMessage`) to write the plan into `.planning/SPEC.md`, runs `split-plan` directly under `.planning/`, and after the user approves per-session commits, hands off to `plan-split-implment` (split) or a single implementing subagent (not split). Client-side choices follow `htmx-vs-alpine`.
 
 Usage:
 
 ```
-/plan-tools:create-webapp [--host railway|generic] [--ai-model <openrouter model id>] [optional one-line app idea]   # defaults railway, openai/gpt-4o-mini
+/plan-tools:create-webapp [--host railway|generic] [--ai-model <openrouter model id>] [optional one-line app idea]   # defaults railway, anthropic/claude-haiku-5.5
 ```
 
 Requires the `fastapi-template` and `htmx-vs-alpine` plugins from this marketplace to be installed; the `capacitor-core` plugin too when mobile apps are wanted.
 
 ### `/plan-tools:create-app`
 
-Same end-to-end flow as `create-webapp`, for apps that are **mobile only** (no web UI): Expo SDK 57 + React Native 0.86 + React 19.2 + expo-router + TypeScript 6 + zustand, tested with Jest 29 / jest-expo, built and shipped with EAS Build + Submit (TestFlight, Play alpha). Gathers features, platforms, bundle id, design reference and models; picks only the needed Expo/RN libraries and local Expo Modules (Swift / Kotlin — e.g. an Apple Vision / LiteRT similarity engine, a PHImageManager / BitmapFactory thumbnail cache) from `skills/create-app/references/stack.md`; collects `EXPO_PUBLIC_*` env values and store credentials; checks Node, Xcode/CocoaPods, JDK 17 / Android SDK and EAS login; then plans, splits under `.planning/` and hands off to implementing subagents.
+Same end-to-end flow as `create-webapp`, for apps that are **mobile only** (no web UI): Expo SDK 57 + React Native 0.86 + React 19.2 + expo-router + TypeScript 6 + zustand, tested with Jest 29 / jest-expo, built and shipped with EAS Build + Submit (TestFlight, Play alpha). Gathers features, platforms, bundle id, design reference, models and the `plan-helper` question level; picks only the needed Expo/RN libraries and local Expo Modules (Swift / Kotlin — e.g. an Apple Vision / LiteRT similarity engine, a PHImageManager / BitmapFactory thumbnail cache) from `skills/create-app/references/stack.md`; collects `EXPO_PUBLIC_*` env values and store credentials; checks Node, Xcode/CocoaPods, JDK 17 / Android SDK and EAS login; then plans, splits under `.planning/` and hands off to implementing subagents.
 
 Usage:
 
@@ -95,17 +95,28 @@ Usage:
 
 Runs automatically whenever Claude writes an implementation plan (or invoke it directly). Makes the plan:
 
-- **Ask, not assume** — every decision your request or the code doesn't already dictate becomes an AskUserQuestion round (UX, behavior, naming, edge cases, libraries, structure).
+- **Ask, not assume** — every decision your request or the code doesn't already dictate is either asked in an AskUserQuestion round (UX, behavior, naming, edge cases, libraries, structure) or listed in the plan under **Assumed decisions**, depending on the question level you pick (see below).
 - **No unrequested changes** — each step cites which of your asks it serves (`Serves: A<n>`); anything without one is cut or asked about.
-- **Smallest complete change** — each step states why nothing smaller works; real smaller-vs-larger trade-offs are put to you as questions.
+- **Smallest complete change** — each step states why nothing smaller works; real smaller-vs-larger trade-offs are put to you as questions when your level asks them, else listed under Assumed decisions.
 - **Cover everything** — a requirement map lists each ask verbatim with its delivering step and verification, and verification includes running the real app/command, not only tests.
+
+The first question is the question level, unless you pass it as an argument, a calling skill (such as `create-webapp`) already asked it, or Claude is revising a plan that records it:
+
+| Level | Asks you | Decides and lists under Assumed decisions |
+|---|---|---|
+| `everything` | Every open decision | Nothing |
+| `balanced` | Anything you will see or experience, and anything costly to undo (data shape, migration, new dependency, public API, security, size of the change) | Internal details: naming, file structure, internal error handling, test layout |
+| `material` | Only choices that change the direction of the work or cannot be cheaply undone: architecture, data model and migration, scope, public API, security, billing | Everything else, including small UX details |
+
+A vague ask and whether to include something that serves no ask are asked at every level. The plan records its level, implementers use the same bar for decisions that come up while they work, and the Assumed decisions list is copied into the PR body. A subagent given no level uses `everything`.
 
 The plan carries an `## Implementation rules` block that binds implementers; `split-plan` copies it into every session file.
 
 Usage:
 
 ```
-/plan-tools:plan-helper
+/plan-tools:plan-helper                # asks the question level first
+/plan-tools:plan-helper material       # or everything, balanced
 ```
 
 ### `/plan-tools:split-plan`
@@ -115,15 +126,17 @@ Takes an existing implementation plan and splits it into isolated, context-sized
 Usage:
 
 ```
-/plan-tools:split-plan
+/plan-tools:split-plan [haiku|sonnet|opus|fable]
 ```
+
+With a model word, the sessions are sized and shaped for that model using the `model-picker` guide, not just for context, and `progress.md` records `Target model: <name>`. With none, sessions are sized for context only.
 
 Claude will ask where the existing plan lives if it doesn't already know, then produce:
 
 - `SPEC.md` — the original plan, preserved as reference
 - `progress.md` — session status tracker (Session 1 starts "active")
 - `CLAUDE.md` — condensed project conventions (under 60 lines)
-- `sessions/session-01.md`, `session-02.md`, ... — one file per session with goal, prerequisites, numbered tasks, files touched, verification steps, and handoff instructions. When the plan came from `plan-helper`, each file also carries the `## Implementation rules` block, the applicable Decisions and the requirement-map rows that session delivers (rows are ticked in `SPEC.md`)
+- `sessions/session-01.md`, `session-02.md`, ... — one file per session with goal, prerequisites, numbered tasks, files touched, verification steps, and handoff instructions. When the plan came from `plan-helper`, each file also carries the `## Implementation rules` block, the plan's question level, the applicable Decisions and Assumed decisions, and the requirement-map rows that session delivers (rows are ticked in `SPEC.md`)
 
 With no plan, the skill drafts one following `plan-helper`.
 
@@ -131,12 +144,14 @@ The skill only plans — it does not implement anything. It ends by showing a on
 
 ### `/plan-tools:plan-split-implment`
 
-Executes a session-split plan (as produced by `split-plan`). Reads `sessions/` and `progress.md`, then spawns one subagent per incomplete session, sequentially. Each subagent reads its session file, does the work, commits, updates `progress.md`, and exits. The orchestrator only delegates and monitors — it does not implement anything itself. If a subagent hits a decision its plan does not answer, it ends its run with the question; the orchestrator asks you and sends the answer back to that subagent.
+Executes a session-split plan (as produced by `split-plan`). Reads `sessions/` and `progress.md`, then spawns one subagent per incomplete session, sequentially. Each subagent reads its session file, does the work, commits, updates `progress.md`, and exits. The orchestrator only delegates and monitors — it does not implement anything itself. If a subagent hits a decision its plan does not answer and the plan's question level would ask, it ends its run with the question; the orchestrator asks you and sends the answer back to that subagent.
+
+It asks which model implements: Sonnet, Opus, Haiku or Auto (a `Target model:` recorded by `split-plan` is listed first as Recommended). Auto runs `/model-picker:pick-model` before each session and runs the session on its pick; a follow-up question sets the highest model Auto may pick, and a pick above the cap runs on the cap model with effort one level higher. Each pick is printed as `Session NN: <model> <effort>`.
 
 Usage:
 
 ```
-/plan-tools:plan-split-implment [--branch <name>]   # default branch plan/<feature-name>
+/plan-tools:plan-split-implment [--branch <name>] [--model <name|auto>] [--max-model <name>]   # default branch plan/<feature-name>
 ```
 
 ### `/plan-tools:write-issue`
@@ -216,7 +231,7 @@ Auto-commits, auto-pushes, and auto-merges without per-step confirmation by desi
 
 ### `/plan-tools:plan-implement-complete`
 
-Ships the current plan end to end. Asks up front for the implementer and finalize models (default Sonnet), advance permission for commits/push/PR, and whether to auto-merge. Implements via `plan-split-implment` for `.planning/` split plans (or one subagent for a single plan file); related problems found along the way are fixed in-plan — adding sessions if needed — never filed as issues, and pre-existing issues are left alone. Then runs `finalize-pr` once (single test-plan pass, residual items fixed instead of filed), opens the PR, and if auto-merge was chosen enables it and runs `monitor-pr` until merged.
+Ships the current plan end to end. Asks up front for the implementer model (Sonnet, Opus, Haiku or Auto, with an optional cap on Auto) and the finalize model (default Sonnet), advance permission for commits/push/PR, and whether to auto-merge. Implements via `plan-split-implment` for `.planning/` split plans (or one subagent for a single plan file); related problems found along the way are fixed in-plan — adding sessions if needed — never filed as issues, and pre-existing issues are left alone. Then runs `finalize-pr` once (single test-plan pass, residual items fixed instead of filed), opens the PR, and if auto-merge was chosen enables it and runs `monitor-pr` until merged.
 
 Usage:
 

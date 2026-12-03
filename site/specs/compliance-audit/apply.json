@@ -47,7 +47,7 @@
         {"from": "card", "to": "out", "label": "still open"},
         {"from": "out", "to": "list", "label": "yes"},
         {"from": "out", "to": "do", "label": "no"}
-      ], "caption": "Fixes outside the repo are store consoles and registrations."},
+      ], "caption": "Fixes outside the repo that no tool can reach are store consoles and registrations."},
       {"type": "text", "text": "Legal documents come last because they describe what the product does. The privacy policy, terms, cookie policy, DPA, sub-processor list, imprint, accessibility statement and store privacy labels wait for the cards that change what they describe."},
       {"type": "text", "text": "Before starting, it prints the order as one line per card, then starts without waiting. For a card shared between owners, it implements the repo part and lists the rest in the pull request description."}
     ]},

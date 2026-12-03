@@ -63,10 +63,16 @@ It runs unattended apart from technical planning questions. When stuck (auto-mer
 
 Requires the `plan-tools` and `ntfy` plugins from this marketplace, `gh` authenticated with push access, and auto-merge enabled on the repo. The artifact URL defaults to the newest compliance audit for the current repo. Re-running resumes: Done cards are skipped and open card PRs are picked up where they were.
 
+## Fixed policies
+
+- **Location-scoped rules.** A rule that applies because of where a user is (EU/EEA, UK, a US state, Israel, Singapore) is applied only to users in that location, detected from the IP (Cloudflare `CF-IPCountry` or geolocation) and the client timezone. When the location is unknown or the signals disagree, the strictest rules apply.
+- **Retention.** Anonymous analytics is kept indefinitely; user data is kept while the account is active and erased on account deletion. The audit checks that the analytics really is anonymous.
+- **Do it, don't ask.** Technical facts and steps that a CLI, skill or MCP tool can reach (Railway backups, the Cloudflare R2 off-platform backup, the first restore test) are checked by `audit` and run by `apply`, never asked. `apply` never deletes or overwrites production data; restore tests go to a throwaway target.
+
 ## What a run does
 
 1. **Detect** — runs `detect_signals.py` and `license_scan.py`, then reads what scripts cannot judge (legal pages, consent UI, retention jobs, logging, store manifests).
-2. **Infer** — business, market, company and legal facts (markets, entity size, B2C/B2B, minors, AI, payments, sub-processors) are never asked. The audit investigates with read-only tools (git, `gh`, the live site, Railway and Stripe when already logged in) and, where evidence is missing, takes the most lenient defensible stance and records it under "Legal stances taken" and as "Assumed" in the Profile. At most one question is allowed, and only for a technical fact exploration cannot reach. Each card's planning questions are technical only; an answer it is almost sure of is prefilled, highlighted for you to confirm.
+2. **Infer** — business, market, company and legal facts (markets, entity size, B2C/B2B, minors, AI, payments, sub-processors) are never asked. The audit investigates with read-only tools (git, `gh`, the live site, Stripe, Railway via the `use-railway` skill and Cloudflare/R2 via the Cloudflare skills; it asks you to run `! railway login` or `! wrangler login` when needed) and, where evidence is missing, takes the most lenient defensible stance and records it under "Legal stances taken" and as "Assumed" in the Profile. At most one question is allowed, and only for a technical fact exploration cannot reach. Each card's planning questions are technical only; an answer it is almost sure of is prefilled, highlighted for you to confirm.
 3. **Route** — loads only the reference modules that apply (privacy per jurisdiction, app stores, EU digital acts, AI, payments, minors, accessibility, licensing, security, contracts).
 4. **Audit** — checks each requirement against the code and config, assigns a severity (Blocker or Required; anything not required is dropped), picks an owner (engineer or founder).
 5. **Report** — fills `skills/audit/assets/report-template.html` and publishes it as an Artifact. Re-running the audit republishes to the same artifact, so statuses and answers carry over. Nothing in the audited repo is written or modified.

@@ -5,7 +5,7 @@ SKILL.md points to table 1. Tables 2 and 3 mirror each module's header and must 
 
 ## 1. Route — which modules to load
 
-Signals come from `detect_signals.py`; answers from the question rounds. A module loads if any row names it. Within a loaded module, the "Rows to apply" column names the rows the trigger activates.
+Signals come from `detect_signals.py`; market, size and other facts are inferred from the repo (see the audit's Step 2). A module loads if any row names it. Within a loaded module, the "Rows to apply" column names the rows the trigger activates.
 
 | Trigger (signal or answer) | Load modules | Rows to apply |
 |---|---|---|
@@ -17,7 +17,7 @@ Signals come from `detect_signals.py`; answers from the question rounds. A modul
 | any `ai.*` signal, or answer "has AI features" | `ai-features.md` | plus eu-digital-acts AI Act rows when EU |
 | any `pay.*` signal, or answer "takes payments / subscriptions" | `payments.md` | plus app-stores IAP/Play Billing rows when `mobile.*` |
 | B2C and minors answer "yes" or "unlikely, not enforced"; or Kids/Families store category | `minors.md` | plus app-stores Families/Kids rows when `mobile.*` |
-| EU/EEA in markets and size answer not micro (or user opts in); or US in markets with public-facing B2C | `accessibility.md` | UK rows when UK in markets; EAA rows Recommended when micro |
+| EU/EEA in markets and size not micro (or user opts in); or US in markets with public-facing B2C | `accessibility.md` | UK rows when UK in markets; EAA rows Recommended when micro |
 | `web.cookies` or any `track.analytics.*` | (no new module) | privacy-gdpr-uk ePrivacy/PECR consent rows; privacy-us opt-out of sale/sharing + GPC rows; app-stores ATT / Advertising ID rows when `mobile.*` |
 | any `perm.*` (esp. `perm.health`, `perm.biometrics`, `perm.location`) | (no new module) | privacy-gdpr-uk Art. 9 special-category + DPIA rows; privacy-us sensitive-data rows; app-stores permission-string / declaration rows |
 | `comm.email` | (no new module) | privacy-gdpr-uk PECR reg. 22 marketing consent; privacy-us CAN-SPAM; privacy-israel-singapore Spam Law / Spam Control Act |

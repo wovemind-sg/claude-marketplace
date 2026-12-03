@@ -1,12 +1,22 @@
 ---
 name: apply
-description: Implement the fixes from a published compliance-audit Artifact report, card by card, end to end — reads every card not marked Done or Won't fix plus the planning answers saved on the page, orders the cards by dependency (legal documents last), then for each card plans with an Opus subagent, splits the plan, implements with Sonnet subagents, finalizes and raises a PR against the base branch, sets squash auto-merge and waits for the merge before starting the next card. Use whenever the user wants to apply, implement, fix, execute or work through the compliance audit findings, cards or report — "apply the audit", "fix the compliance cards", "implement the legal changes", "I answered the questions, go" — even if they do not say "apply". Not for running the audit itself (use audit).
+description: Implement the fixes from a published compliance-audit Artifact report, card by card, end to end — reads every card not marked Done or Won't fix plus the planning answers saved on the page, orders the cards by dependency (legal documents last), then for each card plans with an Opus subagent, splits the plan, implements with Sonnet subagents, finalizes and raises a PR against the base branch, sets squash auto-merge and waits for the merge before starting the next card. Asks technical questions only (legal points are decided by the minimal-compliance, most-lenient-defensible-stance rules and recorded in each PR), and finishes with a private "<product> Legal Review" Artifact for a lawyer. Use whenever the user wants to apply, implement, fix, execute or work through the compliance audit findings, cards or report — "apply the audit", "fix the compliance cards", "implement the legal changes", "I answered the questions, go" — even if they do not say "apply". Not for running the audit itself (use audit).
 argument-hint: "[artifact url] [--planner opus] [--implementer sonnet] [--base <branch>] [--branch-prefix <prefix>]"
 ---
 
 Implement every open card of a compliance-audit report, one card per PR, in dependency order, without supervision.
 
-The user has already answered the planning questions on the report page. Your job is to turn each card into a merged PR. You are the orchestrator: subagents plan and write code; you sequence, ask, ship and wait. Work autonomously. The only things you bring to the user are (a) planning questions their saved answers do not cover, and (b) being stuck (see **Stuck**).
+The user has already answered the technical planning questions on the report page. Legal points are never asked: you and your subagents decide them by the rules below and record each decision. Your job is to turn each card into a merged PR. You are the orchestrator: subagents plan and write code; you sequence, ask, ship and wait. Work autonomously. The only things you bring to the user are (a) technical planning questions their saved answers do not cover, and (b) being stuck (see **Stuck**).
+
+## Decision rules
+
+The user is not a lawyer and wants "the minimal effort work that will make us compliant". Apply these rules to every card and every judgment call:
+
+1. If something is not required - don't do it. Leave it out of the plan.
+2. If something is required - make sure we are compliant.
+3. If something can be interpreted - take the most lenient defensible stance. "Defensible" means a reading a regulator or court could reasonably accept, grounded in the rule's text or official guidance; cite it. Record each stance under "Legal decisions" in the card's PR.
+
+Never ask the user a legal, business or market question. The one company fact you may ask is a fact a fix cannot be written without and that no page, git history or store metadata shows (for example the legal name); it is a fact, not a judgment.
 
 ## Arguments
 
@@ -50,7 +60,7 @@ Build a dependency graph and topologically sort it. A card depends on another wh
 - Data-model, auth and security foundations before features built on them (e.g. account-deletion backend before the in-app delete button, consent storage before gating analytics on consent).
 - Store-console and registration cards (owner founder only) after the code they declare.
 
-Ties break by risk (high first), then card id. Owner-only cards whose fix lies entirely outside the repo (a console setting, a registration, a lawyer review) cannot be implemented — set them aside for the final report; do not plan or mark them. Cards with a mixed owner: implement the repo part, list the rest in the PR body.
+Ties break by risk (high first), then card id. Owner-only cards whose fix lies entirely outside the repo (a console setting, a registration) cannot be implemented — set them aside for the final report; do not plan or mark them. Cards with a mixed owner: implement the repo part, list the rest in the PR body.
 
 Print the order as one line per card (`#id title — depends on #x, #y`), then start without waiting.
 
@@ -68,9 +78,9 @@ Spawn one Agent (`model: <planner>`, general-purpose). You decide nothing about 
 
 - the full card (all sections), the answered questions with their answers, and the open questions (each with its unconfirmed suggestion, if any);
 - the repo path and base branch;
-- this instruction: *"Write a concrete implementation plan for this compliance fix in this repo: files to change, data/migration steps, UI copy, tests, and how to verify. Base every decision on the card and the user's answers. Do not decide anything the answers do not settle — product choices, legal wording, retention periods, vendor choices, UX, who is affected, anything with more than one reasonable answer. List each such decision as a question with 2–4 concrete options instead. Return: the plan (with placeholders where a question is pending) and the list of questions."*
+- the Decision rules above and this instruction: *"Write a concrete implementation plan for this compliance fix in this repo: files to change, data/migration steps, UI copy, tests, and how to verify. Base every decision on the card and the user's answers. Decide every legal choice (what the law requires, wording, which reading to follow) by the three decision rules and never ask it: do the minimal work that makes us compliant, and where the law can be read more than one way take the most lenient defensible reading. Ask a technical question only where the chosen legal stance can be implemented in several ways (retention period inside the allowed range, UX choice, vendor, which accounts are affected), as a question with 2–4 concrete options; also ask a fact only the user knows that the fix cannot be written without (for example the company's legal name when no page, git history or store metadata shows it). That is a fact, not a legal question. Return: (1) the plan (with placeholders where a question is pending); (2) the list of technical questions; (3) a "Legal decisions" list, one entry per legal choice: the question the law leaves open, the decision taken, why it is defensible (rule and article with a source link), the facts about this product it rests on (data, users, markets, vendors, code behaviour, file or PR refs), and what a lawyer should confirm."*
 
-If questions come back (plus any open card questions the plan actually depends on), ask the user with AskUserQuestion — up to 4 per call, concrete options. When the question has an unconfirmed suggestion, offer it as the first option, marked recommended, and say what evidence it came from; otherwise put a recommended option first only when the code or answers point to one. Send the answers back to the same planner (SendMessage) and repeat until it returns a plan with no open questions. Never fill a gap with your own judgment to keep moving; waiting for the user here is expected.
+If technical questions come back (plus any open card questions the plan actually depends on), ask the user with AskUserQuestion — up to 4 per call, concrete options. When the question has an unconfirmed suggestion, offer it as the first option, marked recommended, and say what evidence it came from; otherwise put a recommended option first only when the code or answers point to one. Send the answers back to the same planner (SendMessage) and repeat until it returns a plan with no open questions. Never fill a gap with your own judgment to keep moving; waiting for the user here is expected.
 
 Write the final plan to `.planning/SPEC.md`. Check that `.planning/` is gitignored; if not, keep it out of commits (`git add` explicit paths only).
 
@@ -92,7 +102,7 @@ Whatever the implementers report as unresolved, broken, or "should also be fixed
 Invoke `plan-tools:finalize-pr` with args: `base: <base>; use model <implementer> for subagents; no follow-up issues — fix every residual item on this branch (skip step 4, loop back to an implementer instead); permission to push and create the PR is already granted; PR body must include the test plan and its results`.
 
 - The test plan runs **once**, inside finalize-pr. Do not run it again later (not after residual fixes, not after base merges).
-- After the PR exists, make sure its body has a **Test plan** section listing each check and its result (pass / fixed / not run + why). If finalize-pr's body lacks it, add it with `gh pr edit <pr> --body-file <file>`. Also include: `Compliance audit card #<id>: <title>`, the rule, and any part of the card left to the founder or lawyer.
+- After the PR exists, make sure its body has a **Test plan** section listing each check and its result (pass / fixed / not run + why). If finalize-pr's body lacks it, add it with `gh pr edit <pr> --body-file <file>`. Also include: `Compliance audit card #<id>: <title>`, the rule, any part of the card left to the founder or lawyer, and a **Legal decisions** section holding the planner's "Legal decisions" list (plus any the implementers added). This is the durable record: it survives a resume or restart, and the lawyer review page is built from it.
 - PR base must be `<base>` (`gh pr create --base <base>`); fix with `gh pr edit --base <base>` if wrong.
 
 ### 3.6 Auto-merge
@@ -129,10 +139,25 @@ Stuck means you cannot make progress without the user and it is not a planning q
 1. Invoke `ntfy:notify-me` with `now — compliance apply stuck on card #<id>: <one-line reason> (priority 4)`.
 2. Tell the user in chat what is blocked and what you need, and wait. Do not skip ahead to the next card — later cards may depend on this one.
 
+## Lawyer review page
+
+After the last card (also when every remaining card is set aside), publish a private Artifact "<product> Legal Review" so a lawyer can go over every legal decision made and every question only a lawyer can answer. Skip it only when there are none of either.
+
+Collect:
+
+1. The report's "Legal stances taken" section, read from the report HTML saved in Step 1.
+2. The "Legal decisions" section of every merged card PR: `gh pr list --state merged --limit 200 --json number,url,title,headRefName,body --jq '[.[] | select(.headRefName | startswith("<prefix>"))]'`.
+3. Every question only a lawyer can answer, including those from cards set aside.
+
+Load the `artifact-design` skill before publishing. Publish a private, static page (no answer boxes, no database). On a re-run, run Artifact `action: "list"` and publish to the existing "<product> Legal Review" `url`.
+
+Every entry is self-contained, because the lawyer does not know the service and reads entries one at a time. Each entry has: the question; the jurisdiction and the rule, with a source link; only the facts about the service that bear on that question (data, users, markets, vendors, code behaviour, PR or `file:line` references); the decision taken and why it is defensible; and what the lawyer should confirm. Write plain English in full sentences, whatever chat mode is active. The page has a short intro and a not-legal-advice note and nothing else: no general description of the service.
+
 ## Final report
 
 When every card is merged (or set aside), reply with:
 
+- the Legal Review page link;
 - merged cards: `#id title — PR url`;
 - cards set aside because their fix is outside the repo, each with the owner and the exact action left (from "What to do");
 - parts of merged cards left to the founder or lawyer.

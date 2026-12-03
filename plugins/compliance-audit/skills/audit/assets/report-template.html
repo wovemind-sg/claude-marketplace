@@ -88,23 +88,21 @@ footer{margin-top:44px;color:var(--muted);font-size:13px}
 <main data-repo="{{REPO}}">
 <h1>{{PRODUCT}} compliance audit</h1>
 <p class="sub">Repo <code>{{REPO}}</code> · audited {{YYYY-MM-DD}} · markets: {{MARKETS}}</p>
-<p class="disc">This is a generated audit, not legal advice. Items under “Needs a lawyer” require qualified counsel.</p>
+<p class="disc">This is a generated audit, not legal advice. Where the law is unclear, the audit took the most lenient defensible reading; see “Legal stances taken”. A lawyer can confirm any stance.</p>
 
 <h2>How to read this page</h2>
 <p>The audit compares what the {{PRODUCT}} code does with what the law and the app stores require. Each card names the rule, explains in plain words what that rule requires, shows what was found in the repo, and says what to change. Mark a card In progress, Done or Won't fix as the work moves; everyone who opens this page sees the same status.</p>
 <div class="legend">
 <div><span class="count" style="background:var(--blocker-bg);color:var(--blocker)">Blocker</span><span>A rule already in force that the code breaks, or a store rule that gets the app rejected.</span></div>
-<div><span class="count" style="background:var(--required-bg);color:var(--required)">Required</span><span>A real duty that is unmet but has lower enforcement risk or a later date.</span></div>
-<div><span class="count" style="background:var(--recommended-bg);color:var(--recommended)">Recommended</span><span>Good practice, or a rule that applies only if your situation changes.</span></div>
+<div><span class="count" style="background:var(--required-bg);color:var(--required)">Required</span><span>A legal duty that is unmet and applies now or within 12 months, with lower enforcement risk or a later date (the date is stated).</span></div>
 <div><span class="count">Risk 1–10</span><span>How risky it is to deploy {{PRODUCT}} without this fix: store rejection, regulator action, data loss or a security incident. 8 and up is urgent.</span></div>
-<div><span class="count">Planning questions</span><span>Open cards list the questions Claude will ask when planning the fix. A question with a highlighted answer already filled in is a suggestion the audit found evidence for: check it and edit it if it is wrong; it saves when you press Confirm or edit it. Answers save automatically and are shared with everyone who can see this page. “Copy for Claude” copies the card and your answers as a planning prompt.</span></div>
+<div><span class="count">Planning questions</span><span>Open cards list the technical questions Claude will ask when planning the fix. A question with a highlighted answer already filled in is a suggestion the audit found evidence for: check it and edit it if it is wrong; it saves when you press Confirm or edit it. Answers save automatically and are shared with everyone who can see this page. “Copy for Claude” copies the card and your answers as a planning prompt.</span></div>
 </div>
 
 <div class="sum">
 <div class="b"><b>{{N_BLOCKERS}}</b><span>Blockers</span></div>
 <div class="r"><b>{{N_REQUIRED}}</b><span>Required</span></div>
-<div class="c"><b>{{N_RECOMMENDED}}</b><span>Recommended</span></div>
-<div><b>{{N_LAWYER}}</b><span>For a lawyer</span></div>
+<div><b>{{N_STANCES}}</b><span>Legal stances</span></div>
 </div>
 
 <h2>Profile</h2>
@@ -121,7 +119,7 @@ footer{margin-top:44px;color:var(--muted);font-size:13px}
 </dl></div>
 
 <h2>Blockers <span class="count">{{N_BLOCKERS}}</span></h2>
-<!-- One .f card per finding. Class: b = Blocker, r = Required, c = Recommended. Order by risk.
+<!-- One .f card per finding. Class: b = Blocker, r = Required. Order by risk.
      data-risk: 1-10, how risky it is to deploy without the fix. The script adds the running #ID, risk tag,
      Copy for Claude button and answer boxes. .pq holds the planning questions (hidden source list).
      When the audit is almost sure of an answer, add it as <li data-suggest="answer (from evidence file:line)">question</li>;
@@ -131,29 +129,22 @@ footer{margin-top:44px;color:var(--muted);font-size:13px}
 <div class="says"><span class="k">What the rule says</span>{{what the rule requires, explained in plain sentences}}</div>
 <p><span class="k">What we found</span>{{what the code does, with <code>file:line</code> evidence or "not found in ..."}}</p>
 <p><span class="k">What to do</span>{{exact code, config, document or console steps; deadline date if any}}</p>
-<p class="meta">Owner: {{engineer | founder | lawyer, split by part when shared}}</p>
+<p class="meta">Owner: {{engineer | founder, split by part when shared}}</p>
 <ol class="pq" hidden><li>{{question Claude would ask before planning this fix}}</li><li data-suggest="{{answer you are almost sure of (from evidence file:line)}}">{{question with a suggested answer}}</li></ol></div>
 
 <h2>Required <span class="count">{{N_REQUIRED}}</span></h2>
 <!-- .f.r cards, tag text "Required" -->
-
-<h2>Recommended <span class="count">{{N_RECOMMENDED}}</span></h2>
-<!-- .f.c cards, tag text "Recommended" -->
-
-<h2>Notes</h2>
-<ul class="l">
-<li>{{informational item, threshold not met (state it), more than 12 months out, or stale module}}</li>
-</ul>
 
 <h2>Checked and fine</h2>
 <ul class="l ok">
 <li>{{requirement met}} (<code>{{file:line}}</code>).</li>
 </ul>
 
-<h2>Needs a lawyer <span class="count">{{N_LAWYER}}</span></h2>
-<p>These are legal judgments the audit cannot make.</p>
+<h2>Legal stances taken <span class="count">{{N_STANCES}}</span></h2>
+<p>Where the law is unclear or the evidence is missing, the audit took the most lenient reading it can defend. Each stance below says why it is defensible. A lawyer can confirm any of them.</p>
+<!-- One <li> per stance; never empty when a stance was taken. -->
 <ul class="l">
-<li><b>{{topic}}:</b> {{question for counsel, with the repo facts that make it relevant}}</li>
+<li><b>{{question the law leaves open}}</b><br>Stance: {{the lenient reading taken}}<br>Why defensible: {{rule and reasoning}} (<a href="{{source url}}">{{rule, article/section}}</a>)<br>Facts it rests on: <code>{{file:line}}</code><br>Cards affected: {{card titles, or "none"}}</li>
 </ul>
 
 <h2>Deadlines</h2>

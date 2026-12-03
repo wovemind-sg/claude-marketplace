@@ -57,6 +57,7 @@
         {"title": "Split", "text": "`/plan-tools:split-plan` splits the plan if needed."},
         {"title": "Implement", "text": "Sonnet subagents implement it (`/plan-tools:plan-split-implment` when the plan was split)."},
         {"title": "Fix what they surface", "text": "Anything they surface is fixed on the same branch, never opened as a follow-up issue."},
+        {"title": "Run infrastructure steps", "text": "Steps a CLI or skill can do, such as setting up Railway backups, an R2 off-platform backup or the first restore test, it runs itself instead of asking you. It never deletes or overwrites production data; restore tests go to a throwaway target."},
         {"title": "Review and raise the PR", "text": "`/plan-tools:finalize-pr` reviews, runs the test plan once and raises the pull request against `--base`, with the results and a \"Legal decisions\" section in its description."},
         {"title": "Auto-merge and wait", "text": "The pull request is set to squash auto-merge and the skill waits for the merge. It merges the base branch back in whenever it moves."},
         {"title": "Mark Done", "text": "The card is marked Done on the report and the next card starts. After the last card, a private \"<product> Legal Review\" page is published."}

@@ -55,7 +55,7 @@
     {"heading": "The audit runs five stages and writes nothing into your repo", "short": "What it does", "blocks": [
       {"type": "stepper", "steps": [
         {"title": "Detect", "text": "It scans the code, then reads what scripts cannot judge: legal pages, consent UI, retention jobs, logging, store manifests, the README and docs, deploy config and mobile manifests."},
-        {"title": "Infer", "text": "It looks up what it can with read-only tools. Where evidence is missing it takes the most lenient defensible stance and records it, instead of asking you."},
+        {"title": "Infer", "text": "It looks up what it can with read-only tools, including Railway (through the use-railway skill) and Cloudflare R2 backups (through the Cloudflare skills). If one is not signed in, it asks you to run `! railway login` or `! wrangler login`. Where evidence is missing it takes the most lenient defensible stance and records it, instead of asking you."},
         {"title": "Route", "text": "It loads only the rule sets that apply: privacy per jurisdiction, app stores, EU digital acts, AI, payments, minors, accessibility, licensing, security and contracts."},
         {"title": "Audit", "text": "It checks each requirement against the code and config, assigns a severity (Blocker or Required) and picks an owner (engineer or founder). Anything not required is left out."},
         {"title": "Report", "text": "It publishes the report as an Artifact page. Re-running the audit republishes to the same page, so statuses and answers carry over."}

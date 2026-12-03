@@ -16,7 +16,7 @@ The user is not a lawyer and wants "the minimal effort work that will make us co
 2. If something is required - make sure we are compliant.
 3. If something can be interpreted - take the most lenient defensible stance. "Defensible" means a reading a regulator or court could reasonably accept, grounded in the rule's text or official guidance; cite it. Record each stance under "Legal decisions" in the card's PR.
 
-Never ask the user a legal, business, market or company question.
+Never ask the user a legal, business or market question. The one company fact you may ask is a fact a fix cannot be written without and that no page, git history or store metadata shows (for example the legal name); it is a fact, not a judgment.
 
 ## Arguments
 

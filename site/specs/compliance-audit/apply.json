@@ -92,7 +92,7 @@
       {"type": "cards", "cards": [
         {"title": "Merged cards", "state": "done", "text": "When every card is merged or set aside, the reply lists each merged card as `#id title` with its pull request link."},
         {"title": "Legal Review page", "state": "info", "text": "A link to a private page for your lawyer: every legal decision made and every lawyer-only question, each with its own context and what to confirm."},
-        {"title": "Cards set aside", "state": "open", "text": "Fixes outside the repo, each with its owner and the exact action left."},
+        {"title": "Cards set aside", "state": "open", "text": "Fixes outside the repo that no tool can reach, each with its owner and the exact action left."},
         {"title": "Parts left to others", "state": "info", "text": "Parts of merged cards left to the founder or lawyer."}
       ]}
     ]}

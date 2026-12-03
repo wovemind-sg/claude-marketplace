@@ -1,10 +1,10 @@
 # compliance-audit
 
-Audits a product repo for legal and regulatory compliance gaps and publishes the report as a private claude.ai Artifact page: findings ranked by legal risk, each card explaining the law or store rule in plain words, what was found (`file:line` evidence), the exact fix and an owner (engineer / founder / lawyer). Each card has a running ID, a 1–10 risk score for deploying without the fix, the planning questions Claude would ask before fixing it (answer boxes, saved and shared), and a "Copy for Claude" button that copies the card plus your answers as a plan-mode prompt. Editors mark each card In progress, Done or Won't fix; status and answers are shared with everyone who opens the page.
+Audits a product repo for legal and regulatory compliance gaps and publishes the report as a private claude.ai Artifact page: findings ranked by legal risk, each card explaining the law or store rule in plain words, what was found (`file:line` evidence), the exact fix and an owner (engineer / founder). It follows one rule: do the minimal work that makes you compliant. Anything not required is left out, and where the law can be read more than one way it takes the most lenient defensible reading and lists it under "Legal stances taken". Each card has a running ID, a 1–10 risk score for deploying without the fix, the planning questions Claude would ask before fixing it (answer boxes, saved and shared), and a "Copy for Claude" button that copies the card plus your answers as a plan-mode prompt. Editors mark each card In progress, Done or Won't fix; status and answers are shared with everyone who opens the page.
 
-Built for micro software companies shipping native apps (iOS/Android, incl. Capacitor), web apps and SaaS on FastAPI or Go backends with Postgres, Redis and Railway. Default jurisdictions: EU/EEA, US, UK, Israel, Singapore (confirmed per run).
+Built for micro software companies shipping native apps (iOS/Android, incl. Capacitor), web apps and SaaS on FastAPI or Go backends with Postgres, Redis and Railway. Default jurisdictions: EU/EEA, US, UK, Israel, Singapore (inferred per run from where the product shows targeting).
 
-**Not legal advice.** The report is a generated audit. Items under "Needs a lawyer" require counsel.
+**Not legal advice.** The report is a generated audit. Items under "Legal stances taken" are readings a lawyer should confirm.
 
 ## Install
 
@@ -35,7 +35,7 @@ A setting only takes effect after you open the settings dialog and save it once.
 
 | Default | Change it with |
 |---|---|
-| Markets: EU/EEA, US, UK, Israel and Singapore (the audit confirms them with you) | `--markets <list>` on `audit` |
+| Markets: inferred from evidence of targeting (language, currency, store territories, marketing copy, company seat); never asked | `--markets <list>` on `audit` |
 | Company size: micro (fewer than 10 staff and at most EUR 2M turnover) | `--size micro\|small\|larger` on `audit` |
 | Target stack: FastAPI or Go backends with Postgres, Redis and Railway, native iOS/Android apps including Capacitor, web apps and SaaS. Other stacks are audited, but the security and hosting checks are written for this one. | not configurable |
 | `apply` plans with Opus and implements with Sonnet | `--planner <model>`, `--implementer <model>` |
@@ -46,7 +46,7 @@ A setting only takes effect after you open the settings dialog and save it once.
 ## Usage
 
 ```
-/compliance-audit:audit [focus] [--markets EU,US,UK,Israel,Singapore] [--size micro|small|larger]   # defaults: all five markets, micro
+/compliance-audit:audit [focus] [--markets EU,US,UK,Israel,Singapore] [--size micro|small|larger]   # defaults: markets inferred from the repo, micro
 ```
 
 `focus` is optional, e.g. `EU only`, `app store only`, `licensing`. Run it from the root of the repo you want audited.
@@ -57,18 +57,18 @@ After answering the planning questions on the report page:
 /compliance-audit:apply [artifact url] [--planner opus] [--implementer sonnet] [--base <branch>] [--branch-prefix <prefix>]   # default prefix compliance/
 ```
 
-Implements every card not marked Done or Won't fix, one PR per card. It orders cards by dependency (legal documents last), then per card: an Opus subagent plans from the card and your saved answers and asks you anything they do not settle; `/plan-tools:split-plan` splits the plan if needed; Sonnet subagents implement it (`/plan-tools:plan-split-implment` when split); anything they surface is fixed on the same branch, never opened as a follow-up issue; `/plan-tools:finalize-pr` reviews, runs the test plan once and raises the PR against `--base` (default: the plugin setting `default_base_branch`, set with `/plugin configure compliance-audit@wovemind`; when empty, the repository's default branch) with the results in the body; the PR is set to squash auto-merge and the skill waits for the merge, merging the base branch back in whenever it moves. The card is then marked Done and the next card starts. Cards whose fix lies outside the repo (store consoles, registrations, lawyer review) are listed at the end, not implemented.
+Implements every card not marked Done or Won't fix, one PR per card. It orders cards by dependency (legal documents last), then per card: an Opus subagent plans from the card and your saved answers and decides every legal point by the same rules (minimal work, most lenient defensible reading), so it asks technical questions only (where a chosen stance can be implemented several ways, or a fact only you know); each legal decision is recorded under "Legal decisions" in the card's PR; `/plan-tools:split-plan` splits the plan if needed; Sonnet subagents implement it (`/plan-tools:plan-split-implment` when split); anything they surface is fixed on the same branch, never opened as a follow-up issue; `/plan-tools:finalize-pr` reviews, runs the test plan once and raises the PR against `--base` (default: the plugin setting `default_base_branch`, set with `/plugin configure compliance-audit@wovemind`; when empty, the repository's default branch) with the results in the body; the PR is set to squash auto-merge and the skill waits for the merge, merging the base branch back in whenever it moves. The card is then marked Done and the next card starts. Cards whose fix lies outside the repo (store consoles, registrations) are listed at the end, not implemented. After the last card it publishes a private "<product> Legal Review" Artifact for a lawyer: every legal stance and decision, plus the questions only a lawyer can answer, each with its own context (rule and link, the relevant facts about the service, the decision and why it is defensible, what to confirm).
 
-It runs unattended apart from planning questions. When stuck (auto-merge disabled, a check failing three times, a review needed for hours), it sends an ntfy push at priority 4 and waits.
+It runs unattended apart from technical planning questions. When stuck (auto-merge disabled, a check failing three times, a review needed for hours), it sends an ntfy push at priority 4 and waits.
 
 Requires the `plan-tools` and `ntfy` plugins from this marketplace, `gh` authenticated with push access, and auto-merge enabled on the repo. The artifact URL defaults to the newest compliance audit for the current repo. Re-running resumes: Done cards are skipped and open card PRs are picked up where they were.
 
 ## What a run does
 
 1. **Detect** — runs `detect_signals.py` and `license_scan.py`, then reads what scripts cannot judge (legal pages, consent UI, retention jobs, logging, store manifests).
-2. **Ask** — at most two grouped question rounds (markets, entity size, B2C/B2B, minors; then AI, payments, marketing comms, sub-processors as relevant), merged into one when the code already answers most of round 1. The audit first investigates with read-only tools (git, `gh`, the live site, Railway and Stripe when already logged in) and asks only what it cannot find out; an answer it is almost sure of is prefilled on the report card, highlighted for you to confirm, and listed as "Assumed" in the Profile. Anything the code already answers is not asked; unanswered questions get a default marked "(assumed)".
+2. **Infer** — business, market, company and legal facts (markets, entity size, B2C/B2B, minors, AI, payments, sub-processors) are never asked. The audit investigates with read-only tools (git, `gh`, the live site, Railway and Stripe when already logged in) and, where evidence is missing, takes the most lenient defensible stance and records it under "Legal stances taken" and as "Assumed" in the Profile. At most one question is allowed, and only for a technical fact exploration cannot reach. Each card's planning questions are technical only; an answer it is almost sure of is prefilled, highlighted for you to confirm.
 3. **Route** — loads only the reference modules that apply (privacy per jurisdiction, app stores, EU digital acts, AI, payments, minors, accessibility, licensing, security, contracts).
-4. **Audit** — checks each requirement against the code and config, assigns a severity, picks an owner.
+4. **Audit** — checks each requirement against the code and config, assigns a severity (Blocker or Required; anything not required is dropped), picks an owner (engineer or founder).
 5. **Report** — fills `skills/audit/assets/report-template.html` and publishes it as an Artifact. Re-running the audit republishes to the same artifact, so statuses and answers carry over. Nothing in the audited repo is written or modified.
 
 ## What gets written
@@ -78,11 +78,9 @@ A private claude.ai Artifact page (requires Claude Code with Artifacts enabled),
 - Header, disclaimer, how-to-read legend and summary counts
 - **Profile** — markets, company, product, detected signals, assumptions, rule sets checked, licence scan, sources re-verified
 - **Blockers** — store rejection or unlawful to distribute today, with `file:line` evidence
-- **Required** — legal duty unmet, lower enforcement risk or a future deadline (date stated)
-- **Recommended** — best practice, "appropriate measures", or depends on an unsure answer
-- **Notes** — informational, more than 12 months out, or below a threshold
+- **Required** — legal duty unmet, lower enforcement risk or in force within 12 months (date stated)
 - **Checked and fine**
-- **Needs a lawyer** — always present and non-empty
+- **Legal stances taken** — each grey area, the lenient reading chosen and why it is defensible
 - **Deadlines** — date | obligation | status
 
 Secret values are never copied into the report, only their `file:line`.
@@ -151,9 +149,8 @@ From a real run on a FastAPI + Capacitor family app (names and paths anonymised)
 ```
 ## Profile
 - Markets: EU/EEA, US, UK, Israel, Singapore (detected: the privacy policy says the app is available globally).
-- Entity size: micro (answer) · Customers: B2C (detected) · Minors: yes, inside a parent-managed account (detected).
-- Questions asked: one round: entity size → micro; AI use → generated labels, no chatbot; marketing messages → transactional only;
-  sub-processor list complete? → unsure. Defaults used: data residency "unsure" (assumed); breach in last 24 months "no" (assumed).
+- Entity size: micro (assumed) · Customers: B2C (detected) · Minors: yes, inside a parent-managed account (detected).
+- Questions asked: none. Stances taken: data residency unknown, treated as EU-hosted (assumed); no breach in the last 24 months (assumed).
 - Modules loaded: privacy-gdpr-uk, security-baseline, contracts-docs, licensing-sbom, app-stores, eu-digital-acts, privacy-us,
   privacy-israel-singapore, ai-features, minors, accessibility. Skipped: payments (no payment SDK; terms say the app is free).
 
@@ -168,4 +165,4 @@ A Capacitor shell that loads a remote server (`server.url`) gets a scoped report
 
 ## Disclaimer
 
-This plugin produces an automated compliance audit to help prioritise work. It is not legal advice, does not create a lawyer-client relationship, and may be incomplete or out of date. Confirm anything marked "Needs a lawyer", and any decision with legal consequences, with qualified counsel in the relevant jurisdiction.
+This plugin produces an automated compliance audit to help prioritise work. It is not legal advice, does not create a lawyer-client relationship, and may be incomplete or out of date. Confirm anything listed under "Legal stances taken", and any decision with legal consequences, with qualified counsel in the relevant jurisdiction.

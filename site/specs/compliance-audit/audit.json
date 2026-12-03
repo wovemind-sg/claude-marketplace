@@ -3,22 +3,22 @@
   "page_type": "how-to",
   "gist": {"kind": "chain", "nodes": [
     {"icon": "code", "label": "/compliance-audit:audit"},
-    {"icon": "question", "label": "Answer a few questions", "arrow": "then"},
+    {"icon": "question", "label": "Facts inferred", "arrow": "then"},
     {"icon": "search", "label": "Code checked against rules", "arrow": "then"},
     {"icon": "shield", "label": "Private report page", "arrow": "publishes", "outcome": true}
   ]},
-  "bottom_line": "Run one command in your repo, answer up to two rounds of questions, and get a private page of compliance gaps ranked by legal risk.",
+  "bottom_line": "Run one command in your repo and get a private page of required compliance gaps, ranked by legal risk. No business questions.",
   "sections": [
     {"heading": "Type one command from the root of your repo", "short": "The command", "blocks": [
-      {"type": "code", "code": "/compliance-audit:audit [optional: repo path, or focus e.g. 'app stores only' / 'EU only'] [--markets <list>] [--size <size>]", "caption": "Everything after the command name is optional. With nothing added, it audits the current folder for all five markets as a micro company."},
+      {"type": "code", "code": "/compliance-audit:audit [optional: repo path, or focus e.g. 'app stores only' / 'EU only'] [--markets <list>] [--size <size>]", "caption": "Everything after the command name is optional. With nothing added, it audits the current folder, infers the markets from the repo and treats you as a micro company."},
       {"type": "table", "title": "What you can add after the command", "columns": ["Part", "What it does", "Example"], "rows": [
         ["Repo path", "Audits the repo at that path. Without it, the audit uses the folder you are in.", "Any folder path"],
-        ["Focus", "Narrows the audit to one area. It skips questions the focus already answers, checks only the matching rule sets plus the security baseline, and names the focus in the report's Profile.", "`EU only`, `app store only`, `licensing`"],
-        ["`--markets <list>`", "Answers the markets question for you, so it is not asked. Separate markets with commas.", "`--markets EU,UK`"],
-        ["`--size <size>`", "Answers the company-size question for you, so it is not asked.", "`--size small`"]
+        ["Focus", "Narrows the audit to one area. It checks only the matching rule sets plus the security baseline, and names the focus in the report's Profile.", "`EU only`, `app store only`, `licensing`"],
+        ["`--markets <list>`", "Overrides the markets the audit would infer from the repo. Separate markets with commas.", "`--markets EU,UK`"],
+        ["`--size <size>`", "Overrides the company size the audit would assume.", "`--size small`"]
       ]},
       {"type": "list", "title": "Accepted values", "items": [
-        "Markets: `EU` (meaning EU/EEA), `US`, `UK`, `Israel` (or `IL`), `Singapore` (or `SG`). Default: all five.",
+        "Markets: `EU` (meaning EU/EEA), `US`, `UK`, `Israel` (or `IL`), `Singapore` (or `SG`). Default: inferred from the repo.",
         "Sizes: `micro`, `small`, `larger`, `unsure`. Default: `micro`.",
         "Values you pass this way are recorded in the report's Profile as \"(from argument)\"."
       ]},
@@ -33,48 +33,31 @@
       ]},
       {"type": "text", "text": "Installing compliance-audit also installs the plugins it depends on: `plan-tools` (which brings `fastapi-template` and `htmx-vs-alpine`) and `ntfy`."},
       {"type": "table", "title": "Built-in defaults", "columns": ["Default", "Change it with"], "rows": [
-        ["Markets: EU/EEA, US, UK, Israel and Singapore (the audit confirms them with you)", "`--markets <list>`"],
+        ["Markets: inferred from evidence of targeting (language, currency, store territories, marketing copy, company seat)", "`--markets <list>`"],
         ["Company size: micro (fewer than 10 staff and at most EUR 2M turnover)", "`--size micro|small|larger`"],
         ["Target stack: FastAPI or Go backends with Postgres, Redis and Railway, native iOS/Android apps including Capacitor, web apps and SaaS. Other stacks are audited, but the security and hosting checks are written for this one.", "Not configurable"]
       ]},
       {"type": "text", "text": "It is built for micro software companies shipping native apps (iOS/Android, including Capacitor), web apps and SaaS."}
     ]},
-    {"heading": "Answer at most two rounds of questions", "short": "Questions", "blocks": [
-      {"type": "flow", "title": "How the questions are chosen", "nodes": [
-        {"id": "q", "label": "A question about your product"},
-        {"id": "code", "label": "Code or docs already answer"},
-        {"id": "ask", "label": "Asked in a round"},
-        {"id": "skip", "label": "Not asked, listed as detected"},
-        {"id": "ans", "label": "You answer it"},
-        {"id": "def", "label": "Default used, marked (assumed)"}
+    {"heading": "The audit asks no business or legal questions", "short": "Questions", "blocks": [
+      {"type": "flow", "title": "How each fact about your product is settled", "nodes": [
+        {"id": "q", "label": "A fact about your product"},
+        {"id": "code", "label": "Code, docs or read-only tools show it"},
+        {"id": "found", "label": "Listed as found in code"},
+        {"id": "stance", "label": "Lenient stance, listed in Legal stances taken"}
       ], "edges": [
         {"from": "q", "to": "code", "label": "check first"},
-        {"from": "code", "to": "skip", "label": "yes"},
-        {"from": "code", "to": "ask", "label": "no"},
-        {"from": "ask", "to": "ans", "label": "answered"},
-        {"from": "ask", "to": "def", "label": "skipped"}
-      ], "caption": "The two rounds merge into one when the code already answers most of round 1."},
-      {"type": "table", "title": "Round 1, always asked unless the repo answers it", "columns": ["Question", "Options", "Default"], "rows": [
-        ["Markets", "EU/EEA, US, UK, Israel, Singapore (pick several)", "All five"],
-        ["Entity size", "Micro (under 10 staff and at most EUR 2M turnover), small, larger, unsure", "Micro"],
-        ["Customers", "B2C, B2B, both", "B2C"],
-        ["Could minors use it", "No, age-gated and enforced; unlikely, not enforced; yes", "Unlikely, not enforced"]
-      ]},
-      {"type": "list", "title": "Round 2, only the ones that apply, at most 4", "items": [
-        "AI features",
-        "Payments model",
-        "Marketing messages",
-        "Is the sub-processor list complete?",
-        "Data residency",
-        "A personal-data breach in the last 24 months"
-      ]}
+        {"from": "code", "to": "found", "label": "yes"},
+        {"from": "code", "to": "stance", "label": "no"}
+      ], "caption": "Markets, company size, customers, minors and similar facts are never asked. Which markets you target is read from language, currency, store territories, marketing copy and company seat."},
+      {"type": "text", "text": "At most one question is asked, and only for a technical fact about the code or deployment that the audit cannot reach and that changes which stance applies. Most runs ask none."}
     ]},
     {"heading": "The audit runs five stages and writes nothing into your repo", "short": "What it does", "blocks": [
       {"type": "stepper", "steps": [
         {"title": "Detect", "text": "It scans the code, then reads what scripts cannot judge: legal pages, consent UI, retention jobs, logging, store manifests, the README and docs, deploy config and mobile manifests."},
-        {"title": "Ask", "text": "It first looks up what it can with read-only tools, then asks only the question rounds described above for what it could not find out. An answer it is almost sure of is prefilled on the report page and highlighted for you to confirm."},
+        {"title": "Infer", "text": "It looks up what it can with read-only tools. Where evidence is missing it takes the most lenient defensible stance and records it, instead of asking you."},
         {"title": "Route", "text": "It loads only the rule sets that apply: privacy per jurisdiction, app stores, EU digital acts, AI, payments, minors, accessibility, licensing, security and contracts."},
-        {"title": "Audit", "text": "It checks each requirement against the code and config, assigns a severity and picks an owner."},
+        {"title": "Audit", "text": "It checks each requirement against the code and config, assigns a severity (Blocker or Required) and picks an owner (engineer or founder). Anything not required is left out."},
         {"title": "Report", "text": "It publishes the report as an Artifact page. Re-running the audit republishes to the same page, so statuses and answers carry over."}
       ]},
       {"type": "text", "text": "Nothing in the audited repo is written or modified. When it finishes, the chat reply gives the report link and the three most urgent items, one line each."}
@@ -84,11 +67,9 @@
         ["Header", "Disclaimer, a how-to-read legend and summary counts"],
         ["Profile", "Markets, company, product, detected signals, assumptions, rule sets checked, licence scan, sources re-verified"],
         ["Blockers", "Store rejection or unlawful to distribute today, with `file:line` evidence"],
-        ["Required", "Legal duty unmet, with lower enforcement risk or a future deadline (date stated)"],
-        ["Recommended", "Best practice, \"appropriate measures\", or depends on an unsure answer"],
-        ["Notes", "Informational, more than 12 months out, or below a threshold"],
+        ["Required", "Legal duty unmet, with lower enforcement risk or in force within 12 months (date stated)"],
         ["Checked and fine", "Requirements checked and found fine"],
-        ["Needs a lawyer", "Always present and never empty"],
+        ["Legal stances taken", "Each grey area, the most lenient defensible reading chosen, and why it is defensible"],
         ["Deadlines", "Date, obligation and status"]
       ]},
       {"type": "list", "title": "What each card holds", "items": [
@@ -97,19 +78,19 @@
         "What the rule says, in plain words.",
         "What we found, with `file:line` evidence, or \"not found in\" the places it looked.",
         "What to do: the exact fix, with a deadline date when there is one.",
-        "The owner: engineer, founder or lawyer.",
+        "The owner: engineer or founder.",
         "A risk score from 1 to 10 for deploying without the fix. 8 and up means urgent; Blockers are usually 7 or more.",
-        "Two to six planning questions Claude would ask before fixing it, with answer boxes that are saved and shared.",
+        "Up to six technical planning questions Claude would ask before fixing it, with answer boxes that are saved and shared. They are never legal or business questions.",
         "A \"Copy for Claude\" button that copies the card plus your answers as a plan-mode prompt."
       ]},
       {"type": "text", "title": "Statuses are shared", "text": "People who can edit the page mark each card In progress, Done or Won't fix. Statuses and answers are shared with everyone who opens the page. A card's status is tied to its title. Secret values are never copied into the report, only their `file:line`."}
     ]},
     {"heading": "The report is not legal advice", "short": "Not legal advice", "blocks": [
       {"type": "cards", "cards": [
-        {"title": "Not legal advice", "state": "warn", "text": "The report is a generated audit. Items under \"Needs a lawyer\" require counsel."}
+        {"title": "Not legal advice", "state": "warn", "text": "The report is a generated audit. Items under \"Legal stances taken\" are readings a lawyer should confirm."}
       ]},
       {"type": "text", "text": "This plugin produces an automated compliance audit to help prioritise work. It is not legal advice, does not create a lawyer-client relationship, and may be incomplete or out of date."},
-      {"type": "text", "text": "Confirm anything marked \"Needs a lawyer\", and any decision with legal consequences, with qualified counsel in the relevant jurisdiction."}
+      {"type": "text", "text": "Confirm anything listed under \"Legal stances taken\", and any decision with legal consequences, with qualified counsel in the relevant jurisdiction."}
     ]},
     {"heading": "A Capacitor shell needs its server repo audited too", "short": "Capacitor shells", "blocks": [
       {"type": "before_after", "before": {"label": "Shell repo alone", "text": "A Capacitor shell that loads a remote server (`server.url`) gets a scoped report. Server-side items such as accounts, deletion and legal pages are marked \"verify in the server repo\" and never become Blockers from the shell alone."}, "after": {"label": "Plus the server repo", "text": "Audit the server repo too."}}
@@ -125,7 +106,7 @@
   ],
   "next_action": {
     "text": "Open your repo's root folder in Claude Code and run `/compliance-audit:audit`.",
-    "detail": "Add `--markets` or `--size` if you already know the answers, so those questions are skipped."
+    "detail": "Add `--markets` or `--size` if you want to override what the audit infers."
   },
   "sources": [
     {"label": "compliance-audit on GitHub", "url": "https://github.com/wovemind-sg/claude-marketplace/tree/main/plugins/compliance-audit"}

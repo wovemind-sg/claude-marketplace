@@ -68,7 +68,7 @@ Sort every fact into one of two levels:
 
 Never turn a legal judgment into a question.
 
-**Questions.** Ask no legal or business questions. Ask at most one AskUserQuestion round, and only for a technical fact that exploration cannot reach and that changes which stance applies (for example "does the iOS build ship to EU storefronts?" when no store metadata exists). Zero questions is the target. Record any question asked and its answer in the Profile.
+**Questions.** Business, market, company and legal facts are never asked in the audit. That covers which markets the company sells or markets to ("do you sell to the EU, UK or US?"), company size, customers, minors, finances and plans. Market targeting is always inferred from evidence (language, currency, store territories, marketing copy, company seat, geo-blocking); when the evidence is silent, take the lenient stance from the defaults above and record it under "Legal stances taken". The only question allowed is a purely technical fact about the code or deployment that exploration cannot reach and that changes which stance applies (for example "which region does the production database run in?" when no Railway config or document shows it). Ask at most one AskUserQuestion round. Zero questions is the target. Record any question asked and its answer in the Profile.
 
 ## Step 3 — Route
 

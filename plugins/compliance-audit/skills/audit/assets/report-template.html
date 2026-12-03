@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{PRODUCT}} Compliance Audit</title>
 <style>
 /* Layout: single readable column, severity-banded finding cards, summary counts first. */
@@ -84,6 +89,8 @@ td:first-child{font-family:var(--font-mono);white-space:nowrap;font-variant-nume
 footer{margin-top:44px;color:var(--muted);font-size:13px}
 @media (max-width:520px){.profile dl{grid-template-columns:1fr}.profile dt{padding-bottom:0}.profile dd{border-top:0;padding-top:2px}}
 </style>
+</head>
+<body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <main data-repo="{{REPO}}">
 <h1>{{PRODUCT}} compliance audit</h1>
@@ -245,3 +252,5 @@ db.collection("answers").onSnapshot(function(snap){ans={};snap.docs.forEach(func
 }).catch(function(){});
 })();
 </script>
+</body>
+</html>

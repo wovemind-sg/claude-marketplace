@@ -12,9 +12,9 @@ The user has already answered the technical planning questions on the report pag
 
 The user is not a lawyer and wants "the minimal effort work that will make us compliant". Apply these rules to every card and every judgment call:
 
-1. If something is not required - don't do it. Leave it out of the report.
+1. If something is not required - don't do it. Leave it out of the plan.
 2. If something is required - make sure we are compliant.
-3. If something can be interpreted - take the most lenient defensible stance. "Defensible" means a reading a regulator or court could reasonably accept, grounded in the rule's text or official guidance; cite it. Record each stance under "Legal stances taken".
+3. If something can be interpreted - take the most lenient defensible stance. "Defensible" means a reading a regulator or court could reasonably accept, grounded in the rule's text or official guidance; cite it. Record each stance under "Legal decisions" in the card's PR.
 
 Never ask the user a legal, business, market or company question.
 
@@ -60,7 +60,7 @@ Build a dependency graph and topologically sort it. A card depends on another wh
 - Data-model, auth and security foundations before features built on them (e.g. account-deletion backend before the in-app delete button, consent storage before gating analytics on consent).
 - Store-console and registration cards (owner founder only) after the code they declare.
 
-Ties break by risk (high first), then card id. Owner-only cards whose fix lies entirely outside the repo (a console setting, a registration, a lawyer review) cannot be implemented — set them aside for the final report; do not plan or mark them. Cards with a mixed owner: implement the repo part, list the rest in the PR body.
+Ties break by risk (high first), then card id. Owner-only cards whose fix lies entirely outside the repo (a console setting, a registration) cannot be implemented — set them aside for the final report; do not plan or mark them. Cards with a mixed owner: implement the repo part, list the rest in the PR body.
 
 Print the order as one line per card (`#id title — depends on #x, #y`), then start without waiting.
 

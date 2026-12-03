@@ -55,7 +55,7 @@ Then read what scripts cannot judge (skip what does not exist):
 - Mobile: `Info.plist` usage strings, `PrivacyInfo.xcprivacy`, `AndroidManifest.xml` permissions, `build.gradle` `targetSdkVersion`, `capacitor.config.*` (`server.url` = remote-loaded web app, `allowNavigation`), entitlements.
 - If the mobile app is a shell that loads a remote server (`server.url`), the server's own repo holds the account, deletion and legal-page evidence. Say so in the Profile; do not report those as "not found" without noting that the evidence lives elsewhere.
 
-Build the signal table (signal → confirmed evidence `file:line` / false positive / not detected). It feeds the questions, the routing and the Profile.
+Build the signal table (signal → confirmed evidence `file:line` / false positive / not detected). It feeds the inference, the routing and the Profile.
 
 ## Step 2 — Infer
 
@@ -106,7 +106,7 @@ Rules that apply more than 12 months from today appear only in the Deadlines tab
 - Console-only store items (trader status, Data safety form, age rating) cannot be seen in code → Required "confirm in App Store Connect / Play Console", unless the code proves the gap.
 - The module's "Severity if unmet" column is the default; only the ladder and these rules move it.
 
-**Owner:** engineer for code/config changes; founder for business decisions, store consoles, registrations, vendor contracts and policies. Use the module's Owner column unless the fix clearly falls elsewhere; legal judgments are not owners, they are stances.
+**Owner:** engineer for code/config changes; founder for business decisions, store consoles, registrations, vendor contracts and policies. Use the module's Owner column unless the fix clearly falls elsewhere; a module Owner of "lawyer" becomes founder (the founder drafts or publishes the document under the lenient stance), because legal judgments are not owners, they are stances.
 
 **Secrets:** never copy a secret value, token or key into the report or chat — cite only `file:line` and the variable name.
 

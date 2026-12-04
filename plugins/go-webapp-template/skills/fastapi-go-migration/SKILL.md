@@ -84,7 +84,8 @@ Resolve all **ask** items with the user in **one** AskUserQuestion, write the an
    python3 ${CLAUDE_PLUGIN_ROOT}/skills/fastapi-go-migration/scripts/inventory.py . --go-routes
    ```
    `--go-routes` prints Python routes still missing in Go; the session's own routes must not be among them. Then commit (semantic message, pre-approved for the branch only if the user said so; otherwise stop and ask once for the whole branch).
-6. Run the Python app on one port and the Go app on another while porting; both read `PORT` from the worktree `.env` (or an explicit override), so ports do not collide across worktrees; `curl -i` the same URL on both when in doubt about a status code or header.
+6. Every Go test you write or port (`cookies_test.go`, `render_test.go`, ported unit tests) follows go-webapp-template's **Parallel tests** pattern; the e2e suite runs with `-n auto`.
+7. Run the Python app on one port and the Go app on another while porting; both read `PORT` from the worktree `.env` (or an explicit override), so ports do not collide across worktrees; `curl -i` the same URL on both when in doubt about a status code or header.
 
 ## Gates (all must pass before cutover)
 
@@ -96,7 +97,7 @@ Resolve all **ask** items with the user in **one** AskUserQuestion, write the an
 | Templates | `render_test.go` renders every page with `missingkey=error`; no `ZgotmplZ` / `<no value>` in any output; `grep -rn 'x-data="{{' templates/` empty |
 | Baseline | applied twice to a scratch DB; no-op on a prod-schema copy; `./out migrate status` shows it |
 | Python-side defaults | every column flagged `python_default` is supplied in the Go `INSERT`/`UPDATE` |
-| e2e | `tests/conftest.py` already rewritten (cutover.md §1); `uv run pytest tests` green against the Go binary; `--collect-only` count unchanged |
+| e2e | `tests/conftest.py` already rewritten (cutover.md §1); `uv run pytest tests -n auto` green against the Go binary; `--collect-only` count unchanged |
 | Grown features | each **ask** answer implemented as recorded in SPEC.md; arq/queue drained if applicable |
 | Manual smoke | `make dev`; log in, hit each top-level page, one HTMX fragment, one form post |
 

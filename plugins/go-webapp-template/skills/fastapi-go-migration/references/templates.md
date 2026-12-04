@@ -128,4 +128,4 @@ Same table, executed by `text/template` (`ai.New` parses them). No escaping, no 
 
 ## Render-all-pages test
 
-Add `internal/server/render_test.go` that calls `ParseTemplates(os.DirFS("../.."), false)` and executes every page in `t.pages` with representative data (one struct per page, built from what the handler passes). With `missingkey=error` this catches every un-ported variable and every Jinja construct left behind (`{%` in a Go template is a parse error). Run it after each page is converted.
+Add `internal/server/render_test.go` that calls `ParseTemplates(os.DirFS("../.."), false)` and executes every page in `t.pages` with representative data (one struct per page, built from what the handler passes), one `t.Run` subtest per page that calls `t.Parallel()` (`html/template` is safe for concurrent `Execute` after parsing), so a failing page is named and pages render concurrently. With `missingkey=error` this catches every un-ported variable and every Jinja construct left behind (`{%` in a Go template is a parse error). Run it after each page is converted.

@@ -23,7 +23,11 @@ def _offset():
         pass
     return 0
 
-PORT = 8765 + _offset()
+def _worker():
+    # pytest-xdist workers are gw0, gw1, ...; no xdist -> 0
+    return int(os.environ.get("PYTEST_XDIST_WORKER", "gw0")[2:])
+
+PORT = 8765 + _offset() + _worker()
 
 def _wait(port, timeout=30):
     deadline = time.time() + timeout
@@ -35,10 +39,12 @@ def _wait(port, timeout=30):
     raise RuntimeError(f"server on :{port} did not start")
 
 @pytest.fixture(scope="session")
-def base_url():
-    subprocess.run(["go", "build", "-o", "out", "./cmd/server"], check=True)
+def base_url(tmp_path_factory):
+    # one binary and one port per xdist worker: no shared ./out, no port clash
+    binary = str(tmp_path_factory.mktemp("bin") / "out")
+    subprocess.run(["go", "build", "-o", binary, "./cmd/server"], check=True)
     env = {**os.environ, "PORT": str(PORT)}
-    proc = subprocess.Popen(["./out"], env=env)
+    proc = subprocess.Popen([binary], env=env)
     try:
         _wait(PORT)
         yield f"http://127.0.0.1:{PORT}"
@@ -46,6 +52,8 @@ def base_url():
         proc.terminate()
         proc.wait(timeout=10)
 ```
+
+Tests own their data (unique values per test, no shared fixtures rows), so workers can share the database; a test that fails only under `-n auto` gets its isolation fixed, not marked serial.
 
 Keep whatever the old conftest did beyond starting the server (seeding, Playwright options), but anything that imported `app.` must become HTTP calls against the server or raw SQL through `psycopg2`. Then `uv run pytest --collect-only -q` must list the same tests as before.
 
@@ -72,7 +80,8 @@ dependencies = []
 test = [
     "pytest>=8.3",
     "pytest-playwright>=0.6",
-    # keep only what tests/ imports: httpx, psycopg2-binary, pytest-xdist ...
+    "pytest-xdist>=3.5",
+    # keep only what else tests/ imports: httpx, psycopg2-binary ...
 ]
 
 [tool.pytest.ini_options]
@@ -115,7 +124,7 @@ Makefile = the go-webapp-template one (`references/config-files.md`) plus, if te
 
 ```makefile
 test-e2e:
-	uv run --group test pytest tests
+	uv run --group test pytest tests -n auto
 ```
 
 (tab-indented). `.gitignore` = the template's plus `.venv/` and `.pytest_cache/` when tests stay.

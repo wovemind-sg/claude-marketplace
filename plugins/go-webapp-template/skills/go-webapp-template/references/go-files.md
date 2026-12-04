@@ -349,6 +349,7 @@ import (
 )
 
 func TestPing(t *testing.T) {
+	// serial: t.Setenv cannot run in parallel tests
 	t.Setenv("DB_PING_RETRIES", "3")
 	t.Setenv("DB_PING_INTERVAL", "0")
 	calls := 0
@@ -369,6 +370,7 @@ func TestPing(t *testing.T) {
 }
 
 func TestWakerSkipsWhileFresh(t *testing.T) {
+	t.Parallel()
 	calls := 0
 	w := New("DB", func(context.Context) error { calls++; return nil })
 	for range 3 {
@@ -382,6 +384,7 @@ func TestWakerSkipsWhileFresh(t *testing.T) {
 }
 
 func TestWakerCancelledLoopIsNotShared(t *testing.T) {
+	// serial: t.Setenv cannot run in parallel tests
 	t.Setenv("DB_PING_RETRIES", "3")
 	t.Setenv("DB_PING_INTERVAL", "0")
 	w := New("DB", func(ctx context.Context) error { return ctx.Err() })
@@ -397,6 +400,7 @@ func TestWakerCancelledLoopIsNotShared(t *testing.T) {
 }
 
 func TestWakerSharesFailedLoop(t *testing.T) {
+	// serial: t.Setenv cannot run in parallel tests
 	t.Setenv("DB_PING_RETRIES", "3")
 	t.Setenv("DB_PING_INTERVAL", "0")
 	var calls atomic.Int32
@@ -416,6 +420,7 @@ func TestWakerSharesFailedLoop(t *testing.T) {
 }
 
 func TestWakerFailsFastAfterFailedLoop(t *testing.T) {
+	// serial: t.Setenv cannot run in parallel tests
 	t.Setenv("DB_PING_RETRIES", "2")
 	t.Setenv("DB_PING_INTERVAL", "0")
 	calls := 0
@@ -1312,6 +1317,7 @@ import (
 )
 
 func TestHome(t *testing.T) {
+	t.Parallel()
 	h, err := New(Deps{
 		Assets:  os.DirFS("../.."), // project root: templates/ and static/
 		Cookies: auth.New("test-secret", false),

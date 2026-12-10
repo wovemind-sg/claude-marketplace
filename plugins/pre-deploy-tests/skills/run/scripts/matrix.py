@@ -116,6 +116,8 @@ SWEEP_JS = "async page => {" + COMMON_JS + r"""
       await page.addStyleTag({content: FREEZE});
       await page.evaluate(() => document.fonts.ready);
       await page.waitForLoadState('networkidle');
+      const fin = new URL(page.url()).pathname;
+      if (fin !== route.split(/[?#]/)[0]) r.redirected_to = fin;
       r.checks = await page.evaluate(CHECKS, vp.touch_rules);
       if (C.axe) {
         try {
@@ -340,6 +342,7 @@ def summarize_sweep(r):
             if rt.get("axe"):
                 n["axe"] = len(rt["axe"])
             s.append({"cell": c["cell"], "route": rt["route"], "findings": n, **({"status": rt["status"]} if (rt.get("status") or 0) >= 400 else {}),
+                      **({"redirected_to": rt["redirected_to"]} if rt.get("redirected_to") else {}),
                       **({"error": rt["error"]} if rt.get("error") else {})})
     return s
 
@@ -435,8 +438,8 @@ def selftest():
         raise AssertionError("expected ValueError")
     except ValueError:
         pass
-    r = {"cells": [{"cell": "c", "routes": [{"route": "/", "checks": {"overflow": [1], "no_name": []}, "axe": [1, 2]}, {"route": "/x", "error": "boom"}, {"route": "/gone", "status": 404, "checks": {}}]}]}
-    assert summarize_sweep(r) == [{"cell": "c", "route": "/", "findings": {"overflow": 1, "axe": 2}}, {"cell": "c", "route": "/x", "findings": {}, "error": "boom"}, {"cell": "c", "route": "/gone", "findings": {}, "status": 404}]
+    r = {"cells": [{"cell": "c", "routes": [{"route": "/", "checks": {"overflow": [1], "no_name": []}, "axe": [1, 2]}, {"route": "/x", "error": "boom"}, {"route": "/gone", "status": 404, "checks": {}}, {"route": "/account", "redirected_to": "/login", "checks": {}}]}]}
+    assert summarize_sweep(r) == [{"cell": "c", "route": "/", "findings": {"overflow": 1, "axe": 2}}, {"cell": "c", "route": "/x", "findings": {}, "error": "boom"}, {"cell": "c", "route": "/gone", "findings": {}, "status": 404}, {"cell": "c", "route": "/account", "findings": {}, "redirected_to": "/login"}]
     print("matrix.py selftest ok")
 
 

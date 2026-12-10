@@ -74,7 +74,7 @@ Runs only when a web copy is in play. Routes: the union of the record's `session
 MATRIX sweep --url <lane url> --routes /,/signup,/account --cells <depth's cells> --out SCRATCH/sweep [--axe SCRATCH/axe.min.js] [--login .pre-deploy-tests/scripts/login.js]
 ```
 
-It prints a count of hits per cell, route and check, and writes `SCRATCH/sweep/sweep.json` (every hit, with the element) and one full-page PNG per cell and route under `SCRATCH/sweep/<cell>/`. A route that answered 400 or above shows its `status` in the count (a 5xx is a bug; a 404 is usually a wrong route). A cell with an `error` or `login_error` exits non-zero: read the error, fix the cause (a route that does not exist, a wrong `login.js`) and run that cell again with `--cells`.
+It prints a count of hits per cell, route and check, and writes `SCRATCH/sweep/sweep.json` (every hit, with the element) and one full-page PNG per cell and route under `SCRATCH/sweep/<cell>/`. A route that answered 400 or above shows its `status` in the count (a 5xx is a bug; a 404 is usually a wrong route). A route that redirected shows `redirected_to` in the count and in `sweep.json`; it was not checked itself, so say so when handing the results to the two agents: if it redirected to the login page the login state is missing, so rerun the sweep with `--login` or record the route as not tested. A cell with an `error` or `login_error` exits non-zero: read the error, fix the cause (a route that does not exist, a wrong `login.js`) and run that cell again with `--cells`.
 
 Then two agents, side by side:
 

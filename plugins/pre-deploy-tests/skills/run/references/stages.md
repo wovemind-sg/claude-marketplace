@@ -128,7 +128,8 @@ For every item with "Kind: ui", save a script <abs>/.pre-deploy-tests/scripts/<N
 - navigate relative to BASE (await page.goto(BASE + '/checkout')), never to a fixed host or port;
 - never resize or set a viewport; expect things that hold at every size the session lists (an element is visible and inside the viewport, a total is right), and branch on page.viewportSize() where the UI differs by size (a menu behind a toggle);
 - move focus with page.keyboard.press(page.context().browser().browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab'), because WebKit's plain Tab skips links and buttons;
-- throw new Error('<what was expected and what happened>') on a failed expectation.
+- throw new Error('<what was expected and what happened>') on a failed expectation;
+- be safe to run again and alongside copies of itself in other cells (replay runs cells at the same time against one app, database and test account): data it creates carries a unique name (a suffix from Date.now() and a random number), it does not rely on data left by another run, and it does not delete or change data it did not create. An item that cannot meet this gets no script: write "Replay: no <reason>" for it in results.md; it is tested in the explore cell only.
 Check every script once: MATRIX replay --url <lane url> --scripts <abs scripts dir> --cells <explore cell> --login <abs login.js> --out <abs SCRATCH>/<NN>-explore. A script must pass where the app is right and fail where you found a bug; fix the script until it does.
 "Kind: logic" items are tested here only, by hand or with any script; they get no T-NNN.js.
 An item that only applies at another size or orientation than the cell above (a phone-only control, rotation mid-flow) is not blocked: test it by hand once at a size and orientation the session lists (playwright-cli resize), and give it no T-NNN.js.
@@ -208,6 +209,6 @@ Stages: `setup`, `gate`, `sweep`, `check triage`, `sweep review`, `explore`, `re
 The list on the page and in the report, built in step 2 and completed after the merge:
 
 - `smoke`: the extended items (T-NNN numbers and titles); every cell outside the smoke cells (landscape, tablet and other sizes, Firefox); UI items tested only at the explore cell.
-- `standard`: the cells outside the pairwise set; UI items whose replay was dropped as a script problem, with their cells.
+- `standard`: the cells outside the pairwise set; UI items whose replay was dropped as a script problem or that have "Replay: no <reason>" in results.md, with their cells.
 - `full`: nothing by depth.
 - Every depth: the gate, when it had nothing to run (skipped, with the reason); items left `blocked`, and sessions that never started (fail fast or a stop after the gate).

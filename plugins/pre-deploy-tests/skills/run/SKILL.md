@@ -47,7 +47,7 @@ Check everything the copies in play need before any agent starts, so a missing t
 | ios, with landscape in its sizes | Accessibility permission for the terminal (rotation sends a keystroke): `osascript -e 'tell application "System Events" to UI elements enabled'` prints `true`; if not, the user grants it in System Settings > Privacy & Security > Accessibility |
 | any native recording | `ffmpeg -version` (optional: without it iOS recordings stay `.mov`) |
 | gate, when the repo has generated flow tests | `uv --version`, then `uv run playwright install chromium webkit` (and `firefox` when it is in play) in the worktree |
-| sweep | `curl -sSfL https://cdn.jsdelivr.net/npm/axe-core@4/axe.min.js -o SCRATCH/axe.min.js`. Without network, say so in one line: the sweep runs without axe-core and contrast is left to the test agents. |
+| sweep | `curl -sSfL https://cdn.jsdelivr.net/npm/axe-core@4.14.1/axe.min.js -o SCRATCH/axe.min.js`, then check `shasum -a 256 SCRATCH/axe.min.js` (or `sha256sum`) prints `29348999450cdf2849a8e70b7912fc2da85a849da39c0d0d5394f51d4a9ed95c`. Without network, or on a hash mismatch (say so, and delete the file), say so in one line: the sweep runs without axe-core and contrast is left to the test agents. |
 
 - **Credentials:** `launch.test_account` (or `.pre-deploy-tests/CLAUDE.md`) names the environment variables that hold test credentials. Check each is set (`[ -n "$VAR" ]`); never print a value.
 - **The app answers:** integration target: `curl -sSL -o /dev/null -w '%{http_code}' <target.url>` returns 2xx or 3xx. Local target: step 5 starts each lane's app and waits for `ready_url`.
@@ -123,7 +123,7 @@ Every item with `Flow test: yes` whose flow passed on every web copy in play is 
 
 ## 8. When a session's units end
 
-A session is `active` from its first unit's start. When its last unit ends, set it in `progress.md` to `complete` when every unit ran every item it had (a replay run dropped as a script problem does not count against it: it goes on the "Not tested at this depth" list), else `blocked: <copy>: <reason>` (its bugs still count). Its inbox folders stay for the merge, so an interrupted run resumes after the last finished session. Print one line: `Session NN: <passed>, <failed>, <blocked> items`.
+A session is `active` from its first unit's start. When its last unit ends, set it in `progress.md` to `complete` when every unit ran every item it had (a replay run dropped as a script problem, or an item with "Replay: no <reason>" in its explore results, does not count against it: it goes on the "Not tested at this depth" list), else `blocked: <copy>: <reason>` (its bugs still count). Its inbox folders stay for the merge, so an interrupted run resumes after the last finished session. Print one line: `Session NN: <passed>, <failed>, <blocked> items`.
 
 ## 9. Merge once
 

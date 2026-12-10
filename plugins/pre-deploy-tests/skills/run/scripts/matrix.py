@@ -80,7 +80,15 @@ REPLAY_JS = "async page => {" + COMMON_JS + r"""
     const runs = [];
     for (let i = 0; i < C.repeat; i++) {
       const r = {start: new Date().toISOString()};
-      try { await page.goto(BASE); await fn(page); r.pass = true; }
+      try {
+        if (i > 0) { // every repeat starts fresh: no cookies or storage left by the one before
+          await page.context().clearCookies();
+          await page.goto(BASE);
+          await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+          if (LOGIN) await LOGIN(page);
+        }
+        await page.goto(BASE); await fn(page); r.pass = true;
+      }
       catch (e) {
         r.pass = false; r.error = msg(e);
         r.screenshot = C.shots + '/' + name + '-run' + (i + 1) + '.png';
@@ -244,7 +252,7 @@ def parse_result(stdout):
     """run-code prints the returned string JSON-encoded on the line after '### Result'."""
     lines = stdout.splitlines()
     if "### Result" not in lines:
-        raise ValueError("no result from run-code: " + stdout.strip()[-500:])
+        raise ValueError("no result from run-code (output not shown: it may hold a secret)")
     return json.loads(json.loads(lines[lines.index("### Result") + 1]))
 
 
@@ -255,7 +263,7 @@ def cli(cwd, sess, *args):
             break
         time.sleep(1)  # open can answer "not open" on the very next command
     if p.returncode or "### Error" in p.stdout.splitlines():
-        raise RuntimeError(f"playwright-cli {args[0]}: " + (p.stderr + p.stdout).strip()[-500:])
+        raise RuntimeError(f"playwright-cli {args[0]} failed (exit {p.returncode}; output not shown: it may hold a secret)")
     return p.stdout
 
 

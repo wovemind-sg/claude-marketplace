@@ -108,7 +108,7 @@ SWEEP_JS = "async page => {" + COMMON_JS + r"""
       await page.addStyleTag({content: FREEZE});
       await page.evaluate(() => document.fonts.ready);
       await page.waitForLoadState('networkidle');
-      r.checks = await page.evaluate(CHECKS, C.touch);
+      r.checks = await page.evaluate(CHECKS, vp.touch_rules);
       if (C.axe) {
         try {
           await page.addScriptTag({path: C.axe});
@@ -220,7 +220,8 @@ def scrub(text, env, text_names):
     for n in text_names:
         v = env.get(n)
         if v:
-            text = text.replace(v, "***")
+            for form in (v, json.dumps(v)[1:-1]):  # raw, and as it appears inside JSON text (quotes, backslashes, non-ASCII escaped)
+                text = text.replace(form, "***")
     return text
 
 
@@ -318,7 +319,8 @@ def summarize_sweep(r):
             n = {k: len(v) for k, v in (rt.get("checks") or {}).items() if v}
             if rt.get("axe"):
                 n["axe"] = len(rt["axe"])
-            s.append({"cell": c["cell"], "route": rt["route"], "findings": n, **({"error": rt["error"]} if rt.get("error") else {})})
+            s.append({"cell": c["cell"], "route": rt["route"], "findings": n, **({"status": rt["status"]} if (rt.get("status") or 0) >= 400 else {}),
+                      **({"error": rt["error"]} if rt.get("error") else {})})
     return s
 
 
@@ -400,6 +402,7 @@ def selftest():
         assert "NOPE" in str(e)
     assert placeholder_names("{{ENV:P}} {{ENV:U}} {{ENV:P}}") == ["P", "U"]
     assert scrub("typed pw here", env, ["P"]) == "typed *** here"
+    assert scrub(json.dumps("got p\"\xe4!"), {"Q": "p\"\xe4"}, ["Q"]) == json.dumps("got ***!")
     js = build_js(REPLAY_JS, {"base": "http://x", "k": "__SCRIPTS__"}, "async page => { await 1; };", [("T-001", "async page => { 1; };\n"), ("T-002", "async page => {}")])
     assert '["T-001", (async page => { 1; })]' in js and "const LOGIN = async page => { await 1; };" in js
     assert "__LOGIN__" not in js and "__DATA__" not in js and js.count('"k": "__SCRIPTS__"') == 1
@@ -410,8 +413,8 @@ def selftest():
         raise AssertionError("expected ValueError")
     except ValueError:
         pass
-    r = {"cells": [{"cell": "c", "routes": [{"route": "/", "checks": {"overflow": [1], "no_name": []}, "axe": [1, 2]}, {"route": "/x", "error": "boom"}]}]}
-    assert summarize_sweep(r) == [{"cell": "c", "route": "/", "findings": {"overflow": 1, "axe": 2}}, {"cell": "c", "route": "/x", "findings": {}, "error": "boom"}]
+    r = {"cells": [{"cell": "c", "routes": [{"route": "/", "checks": {"overflow": [1], "no_name": []}, "axe": [1, 2]}, {"route": "/x", "error": "boom"}, {"route": "/gone", "status": 404, "checks": {}}]}]}
+    assert summarize_sweep(r) == [{"cell": "c", "route": "/", "findings": {"overflow": 1, "axe": 2}}, {"cell": "c", "route": "/x", "findings": {}, "error": "boom"}, {"cell": "c", "route": "/gone", "findings": {}, "status": 404}]
     print("matrix.py selftest ok")
 
 

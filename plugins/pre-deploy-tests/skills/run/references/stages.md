@@ -62,7 +62,7 @@ Run on lane 1, from its worktree (`.pre-deploy-tests/worktrees/shared`, or `lane
    ```
 
    One `--browser` per web copy in play. Exit code 5 means no test was collected: not a failure. Each test function sits under a `# user-flow: UF-NNN` comment; that maps it to its flow.
-3. **Reproduce** each failure: rerun the failed flow tests twice with `--last-failed` added, and the unit test command twice. The count of failing runs out of 3 is the `reproduced` value (`3/3 (gate)`).
+3. **Reproduce** each failure: rerun the failed flow tests twice, each time the same command with the node IDs from the first run's `FAILED` lines in place of `<dir>` (not `--last-failed`: a test that passes a rerun drops out of its cache, and with no failures left it runs the whole suite), and the unit test command twice. The count of failing runs out of 3 is the `reproduced` value (`3/3 (gate)`).
 4. **Findings:** spawn the check-triage agent (prompt below) with the failing output, `SCRATCH/gate-flows.xml`, the reproduction counts and `bugs/inbox/gate/` as its folder.
 5. **Passed flows:** for every item with `Flow test: yes` whose `UF-NNN` tests passed on every web copy in play, write `T-NNN, all, -, pass (gate flow test)` to `bugs/inbox/gate/results.md`.
 
@@ -74,7 +74,7 @@ Runs only when a web copy is in play. Routes: the union of the record's `session
 MATRIX sweep --url <lane url> --routes /,/signup,/account --cells <depth's cells> --out SCRATCH/sweep [--axe SCRATCH/axe.min.js] [--login .pre-deploy-tests/scripts/login.js]
 ```
 
-It prints a count of hits per cell, route and check, and writes `SCRATCH/sweep/sweep.json` (every hit, with the element) and one full-page PNG per cell and route under `SCRATCH/sweep/<cell>/`. A cell with an `error` or `login_error` exits non-zero: read the error, fix the cause (a route that does not exist, a wrong `login.js`) and run that cell again with `--cells`.
+It prints a count of hits per cell, route and check, and writes `SCRATCH/sweep/sweep.json` (every hit, with the element) and one full-page PNG per cell and route under `SCRATCH/sweep/<cell>/`. A route that answered 400 or above shows its `status` in the count (a 5xx is a bug; a 404 is usually a wrong route). A cell with an `error` or `login_error` exits non-zero: read the error, fix the cause (a route that does not exist, a wrong `login.js`) and run that cell again with `--cells`.
 
 Then two agents, side by side:
 
@@ -121,7 +121,7 @@ Session file: <abs path to .pre-deploy-tests/sessions/session-NN.md>. Read it fi
 App: <lane url>. Cell: <explore cell>, <width>x<height>. Test only the web items of these: <T-NNN list: the session's items for this depth, without native-only items and items that passed in the gate>.
 Test each item once, at the cell above, driving the browser with playwright-cli (read "One screenshot or one recording outside a comparison" in ${CLAUDE_SKILL_DIR}/references/web.md).
 
-Login: if <abs>/.pre-deploy-tests/scripts/login.js does not exist and the app has a login, write it first: one expression, async page => { ... }, that logs in from BASE with '{{ENV:<email var>}}' and '{{ENV:<password var>}}' as the values (matrix.py fills them from the environment; never write a real value). Write it to login.js.tmp and move it with mv -n, so the first agent's copy wins.
+Login: if <abs>/.pre-deploy-tests/scripts/login.js does not exist and the app has a login, write it first: one expression, async page => { ... }, that logs in from BASE with '{{ENV:<email var>}}' and '{{ENV:<password var>}}' as the values (matrix.py fills them from the environment; never write a real value). Write it to login.js.<NN>.tmp and move it with mv -n, so the first agent's copy wins.
 
 For every item with "Kind: ui", save a script <abs>/.pre-deploy-tests/scripts/<NN>/T-NNN.js that code replays on other browsers and sizes:
 - one expression, async page => { ... }; BASE (the app URL) is in scope and the page is already logged in;

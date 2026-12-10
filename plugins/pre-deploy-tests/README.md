@@ -13,8 +13,8 @@ claude plugin marketplace add wovemind-sg/claude-marketplace
 
 | Command | What it does |
 |---|---|
-| `/pre-deploy-tests:plan [--full]` | Detects the app type (web, Capacitor, native iOS / Android), confirms it with you along with device sizes, orientations, browsers, the test target and the highest model, then writes `.pre-deploy-tests/SPEC.md` and splits it into test sessions with `/plan-tools:split-plan`, each with a model from `/model-picker:pick-model`. Uses `user-flows.md` when present. A later run plans only what changed since the last plan; `--full` plans everything again. Commits only `.pre-deploy-tests/record.json` (after asking) and publishes a `pre-deploy-tests` commit status. |
-| `/pre-deploy-tests:run` | Runs the sessions in order, one test agent per platform copy (Chromium, WebKit, Firefox, iOS Simulator, Android emulator) side by side, each on its own worktree, app and database; on an integration environment, one at a time. Checks tools and credentials first and suggests a lane count from the machine's cores and free RAM. Agents change no code: each bug is reproduced 3 times and recorded with steps, a screenshot or recording, the reproduction script and a fix prompt in `.pre-deploy-tests/bugs/`. Publishes a private bug review page with a ready / not-ready verdict and a Fix / Skip choice per bug. Resumes an interrupted run. |
+| `/pre-deploy-tests:plan [--full]` | Detects the app type (web, Capacitor, native iOS / Android), confirms it with you along with device sizes, orientations, browsers, the test target and the highest model, then writes `.pre-deploy-tests/SPEC.md` and splits it into test sessions with `/plan-tools:split-plan`, each with a model from `/model-picker:pick-model`. Uses `user-flows.md` when present. Tags every test item as logic or UI and core or extended, so the run can test less at a lower depth. A later run plans only what changed since the last plan; `--full` plans everything again. Commits only `.pre-deploy-tests/record.json` (after asking) and publishes a `pre-deploy-tests` commit status. |
+| `/pre-deploy-tests:run [--depth smoke\|standard\|full] [--fail-fast]` | Asks for a depth (or takes `--depth`): **smoke** (core items once in Chromium, a page sweep at phone and desktop, stops at the first Blocker), **standard** (every item once in Chromium, the saved scripts replayed on a pairwise set of browsers and sizes) or **full** (one agent per platform copy at every size, as in 1.0). Shows the model per stage, the cheapest that fits from `/model-picker:pick-model`, and asks once. Runs the project's unit and user-flow tests first (the gate), then a scripted screenshot and page-check sweep, then the test agents, on a pool of lanes, each with its own app and database (one shared build; databases cloned from one template when Postgres). On an integration environment, one lane. Agents change no code: each bug is reproduced 3 times (by script where one exists) and recorded with steps, a screenshot or recording, the reproduction script and a fix prompt in `.pre-deploy-tests/bugs/`. Publishes a private bug review page with a ready / not-ready verdict, the depth, what it did not test, the time per stage and a Fix / Skip choice per bug. Resumes an interrupted run. |
 | `/pre-deploy-tests:fix [artifact url]` | Fixes the bugs marked Fix on the bug review page, one at a time, by severity: each in its own subagent with a model from `/model-picker:pick-model`, which reproduces the bug, fixes it, re-runs the reproduction and takes an "after" capture for UI bugs, then finalizes with `/plan-tools:finalize-pr`. Each PR is squash auto-merged and watched with `/plan-tools:monitor-pr`; the next bug starts after the merge. Asks about undecided bugs and the highest model first. Updates each card with its status, PR link and "after" capture. A bug that does not reproduce, or a PR that gets stuck, is marked on its card and the run goes on. |
 
 ## Example
@@ -31,21 +31,22 @@ claude plugin marketplace add wovemind-sg/claude-marketplace
 /pre-deploy-tests:run
 ```
 
-4. Fix what the preflight lists, or continue without it; accept the suggested lane count.
-5. Open the bug review page, read the verdict and mark each bug Fix or Skip.
+4. Pick the depth (standard is recommended), confirm the model per stage, fix what the preflight lists or continue without it, and accept the suggested lane count.
+5. If a unit or flow test fails in the gate, say whether to carry on or stop and publish.
+6. Open the bug review page, read the verdict, the depth and the time per stage, and mark each bug Fix or Skip.
 
 ```
 /pre-deploy-tests:fix
 ```
 
-6. Say whether to fix the undecided bugs too, and pick the highest model.
-7. Each bug marked Fix becomes a merged PR; its card shows "Fixed" with the PR link and the "after" capture, or "Could not reproduce" / "Needs attention" with the reason.
+7. Say whether to fix the undecided bugs too, and pick the highest model.
+8. Each bug marked Fix becomes a merged PR; its card shows "Fixed" with the PR link and the "after" capture, or "Could not reproduce" / "Needs attention" with the reason.
 
 ## Requirements
 
 - Plugins `plan-tools`, `model-picker` and `user-flows` (installed with this plugin).
 - `git`, and `gh` signed in for the commit status (optional: a failed status is reported, not fatal). The fix skill needs `gh` signed in, and auto-merge allowed in the repository.
-- For the run, per platform copy: `playwright-cli` (Chromium, WebKit, Firefox); macOS with Xcode (iOS Simulator); the Android SDK with `adb` and an emulator (Android); `ffmpeg` optional, to convert iOS recordings. The run lists what is missing before it starts.
+- For the run, per platform copy: `playwright-cli` (Chromium, WebKit, Firefox); `uv` when the project has generated user-flow tests (the gate runs them); network access to fetch axe-core for the page sweep (optional: without it contrast is left to the agents); macOS with Xcode (iOS Simulator); the Android SDK with `adb` and an emulator (Android); `ffmpeg` optional, to convert iOS recordings. The run lists what is missing before it starts.
 
 ## Environment variables and settings
 
@@ -63,3 +64,6 @@ None. Test credentials are named by environment variables in `.pre-deploy-tests/
 | Fix takes only bugs marked Fix; undecided bugs are skipped unless you say otherwise when asked. | the Fix / Skip switch on the page, or the undecided-bugs question |
 | The highest model a fix gets is Opus; a pick above it gets Opus with one more effort level. | the highest-model question, asked every fix run |
 | One PR per bug, squash auto-merged; the next bug starts only after the merge. | none |
+| A run tests at standard depth: every item once in Chromium, then scripts on a pairwise set of browsers and sizes (every size-and-orientation combination and every browser at least once). | the depth question, or `--depth smoke` / `--depth full` |
+| A smoke run stops starting new work at the first Blocker; other depths carry on. | `--fail-fast` |
+| Scripted stages (gate, sweep, replay, scripted reproduction) use no model; the others use the cheapest model pick-model allows, capped by the plan's highest model. | the stage-model question, asked every run |

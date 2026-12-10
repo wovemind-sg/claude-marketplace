@@ -6,7 +6,7 @@
 
 ```json
 {
-  "schema": 1,
+  "schema": 2,
   "planned_at": "2026-11-28",
   "mode": "full",
   "last_planned_sha": "<full sha of HEAD when the plan was made>",
@@ -36,7 +36,9 @@
     "db_setup": "createdb {db} && DATABASE_URL=postgresql:///{db} alembic upgrade head",
     "ready_url": "http://localhost:{port}/health",
     "test_account": "make seed-test-user, or env vars TEST_EMAIL / TEST_PASSWORD",
-    "native_build": {"ios": "npx cap run ios --target <sim>", "android": "npx cap run android --target <avd>"}
+    "native_build": {"ios": "npx cap run ios --target <sim>", "android": "npx cap run android --target <avd>"},
+    "tests": "uv run pytest",
+    "db_clone": "createdb -T {template} {db}"
   },
   "shared_paths": ["static/css/app.css", "templates/base.html", "src/components/**"],
   "sessions": [
@@ -59,7 +61,10 @@
 Field notes:
 
 - `mode` is `full` or `incremental`; `base_sha` is the `last_planned_sha` an incremental plan diffed from, `null` for a full plan.
-- `launch` is `null` for an integration target and for template projects (they use `make worktree-env`). Never store a secret in it: test credentials are named by their environment variables.
+- `schema` is 2. Schema 1 records have no `launch.tests` or `launch.db_clone`; the run reads both versions and treats the missing fields as `null`.
+- `launch` holds only `tests` (every other field `null`) for an integration target and for template projects (they use `make worktree-env`). Never store a secret in it: test credentials are named by their environment variables.
+- `launch.tests` is the project's unit test command, found in the repo, never asked: a `test` target in the `Makefile` (`make test`), else the `test` script in `package.json` (`npm test`), else pytest when `pyproject.toml` configures it (`uv run pytest` in a uv project). It must not run the generated flow tests (they are excluded by the `user_flow` marker). `null` when the project has no unit tests: the run's gate then skips unit tests.
+- `launch.db_clone` copies a ready template database into a lane's database, with `{template}` and `{db}` for the names. Set it when `db_setup` uses Postgres (`createdb -T {template} {db}`); otherwise `null`, and the run sets up each lane's database in full with `db_setup`.
 - `shared_paths` lists code that many screens use: global stylesheets, the base layout or template, the design system or shared components, the router, the API client, auth middleware. Record it at planning time; the incremental rules below rely on it.
 - `sessions[].files` are paths or globs of the source each session's items trace to. Be complete: a file missing here is a change the next plan cannot route to a session.
 - An incremental plan writes a full record again: the sessions it planned, plus the earlier record's sessions it did not touch (carried over unchanged), so the next diff still maps to every session.

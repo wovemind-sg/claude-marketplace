@@ -65,7 +65,8 @@ And the **sizes** each copy is tested at: every chosen device class, in every ch
 
 ## 4. User flows
 
-- `user-flows.md` at the repository root: every `UF-NNN` in it becomes a test item (step 5) that traces to that flow. If the project has a `test-user-flows` target in its `Makefile`, plan one item that runs `make test-user-flows` against the target.
+- `user-flows.md` at the repository root: every `UF-NNN` in it becomes a test item (step 5) that traces to that flow. Plan no item that runs the project's unit tests or its generated flow tests (`make test-user-flows`): the run skill's gate runs both first, from `launch.tests` in the record and the flow test folder.
+- Generated flow tests: find the folder with `# user-flow: UF-NNN` markers (written by `/user-flows:test-user-flow`, usually `tests/user_flows/`). A flow with such a marker has a flow test.
 - No `user-flows.md`: offer to create it first with `/user-flows:extract-user-flows` (AskUserQuestion: "Extract user flows first (Recommended)" / "No, plan from the code"). If the `user-flows` plugin is not installed (`/user-flows:extract-user-flows` is not in the skill list), tell the user to install it (`/plugin install user-flows@wovemind`) and wait. On yes, invoke it and continue with its file. On no, build the inventory yourself from the code: every route, page or screen, every form and its handler, every role and permission check, every background job a user can see the result of. Ground each item in a file; never invent a feature.
 
 ## 5. Draft the test spec
@@ -77,6 +78,16 @@ Read `${CLAUDE_SKILL_DIR}/references/test-areas.md` now and write `.pre-deploy-t
 3. **Launch** (local target only): how each lane starts its own app on its own port and database. A template project (a `worktree-env` target in its `Makefile`) uses that, so ask nothing. Any other project: ask once, in plain words, for the command that starts the app on a given port and database, the command that creates and migrates that database, the URL that answers when the app is ready, and how a test account is made (a seed command, or environment variable names that hold test credentials — never the secrets themselves). Write `{port}` and `{db}` where the values go. Native copies also need the build command for a simulator or emulator.
 4. **Coverage matrix**: one row per area from `test-areas.md` that applies to this app type; one column per platform copy; each cell lists the sizes and orientations tested, or "n/a" with the reason.
 5. **Test items** `T-001`, `T-002`, … numbered across the whole spec. Each item has: what to test, steps, expected result, platform copies, sizes and orientations, and its trace — a `UF-NNN`, a screen or route, or a source file. An item with no trace does not go in. Take the areas from `test-areas.md` and keep only what this app has (no file upload, no file upload tests).
+
+   Tag every item with these lines, so the run can test less at a lower depth without a new plan:
+
+   ```
+   Kind: logic | ui
+   Tier: core | extended
+   Flow test: yes | no
+   ```
+
+   `Kind` comes from the item's table in `test-areas.md` and `Tier` from its row. A `logic` item lists one platform copy and one size, because its result does not change with the browser or screen: `chromium` at the largest chosen size when the app runs in a browser, else the first native copy at phone size. `Flow test: yes` marks an item whose `UF-NNN` has a generated flow test (step 4); the run skips it when that test passes in the gate.
 
 An incremental plan's spec holds only the selected items plus the bug re-tests from step 2, each re-test tracing to its `BUG-NNN`.
 
@@ -101,7 +112,7 @@ Invoke `/plan-tools:split-plan` with no model word and follow it, with these ove
 
 - The plan is `.pre-deploy-tests/SPEC.md`; it already exists, so skip split-plan's step 1b. Write the output under `.pre-deploy-tests/` (`.pre-deploy-tests/CLAUDE.md`, `.pre-deploy-tests/progress.md`, `.pre-deploy-tests/sessions/session-NN.md`), not `.planning/`.
 - Use the sessions the user approved in step 6. Write at least one session file even if the plan is small: the run skill reads sessions.
-- Sessions test; they do not build. They do not end in a commit and do not update the project's root `CLAUDE.md`; leave both out of the session files.
+- Sessions test; they do not build. They do not end in a commit, do not update the project's root `CLAUDE.md` and do not set their own status in `progress.md` (the run skill does); leave all three out of the session files.
 - Every session file starts with these lines, exactly as named, right under its title:
 
   ```
@@ -111,7 +122,7 @@ Invoke `/plan-tools:split-plan` with no model word and follow it, with these ove
   Covers: <T-NNN items>; <UF-NNN flows>; <files or globs>
   ```
 
-  Then: Goal, Sizes and orientations per copy, the test items in full (steps, expected, trace), How to verify (every item reported as pass, fail with a bug, or blocked with the reason), and this block verbatim:
+  Then: Goal, Sizes and orientations per copy, the test items in full (steps, expected, trace, and the `Kind:`, `Tier:` and `Flow test:` lines of each item, copied from the spec as they are), How to verify (every item reported as pass, fail with a bug, or blocked with the reason), and this block verbatim:
 
   ```
   ## Test rules
@@ -133,7 +144,7 @@ Invoke `/plan-tools:split-plan` with no model word and follow it, with these ove
 
 ## 8. Record and commit
 
-Write `.pre-deploy-tests/record.json` by the schema in `record.md`: profile and answers, launch commands, per-session coverage, `last_planned_sha` (HEAD when this plan was made), `mode` (`full` or `incremental`) and `base_sha`.
+Write `.pre-deploy-tests/record.json` by the schema in `record.md`: profile and answers, launch commands (with `tests` and `db_clone` found in the repo, never asked), per-session coverage, `last_planned_sha` (HEAD when this plan was made), `mode` (`full` or `incremental`) and `base_sha`.
 
 First run in this repo (no `.pre-deploy-tests` lines in `.gitignore`): ask whether to add these lines, so only the record is ever committed:
 

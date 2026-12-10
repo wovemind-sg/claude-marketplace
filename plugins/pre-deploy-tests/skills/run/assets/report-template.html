@@ -50,6 +50,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .verdict b{font:700 22px/1.2 var(--f-head);color:var(--blocker)}
 .verdict[data-v="ready"] b{color:var(--ok)}
 .verdict ul{margin:0;padding-left:20px}
+.verdict .depth{font-size:14px;color:var(--dim)}
+.verdict .depth b{font:600 14px var(--f-body);color:var(--ink)}
 .tally{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .tally div{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:grid;gap:2px}
 .tally b{font:600 28px/1 var(--f-head);font-variant-numeric:tabular-nums}
@@ -117,9 +119,11 @@ footer{color:var(--dim);font-size:13px}
 <p class="sub">Tested commit <code>{{SHA7}}</code> of <code>{{BRANCH or integration URL}}</code> on {{YYYY-MM-DD}} · copies: {{chromium, webkit, ios, ...}}</p>
 </div>
 
-<!-- data-v: "ready" or "not-ready". Reasons: every Blocker/Major count and every blocked session. Ready: one line "All sessions complete; no Blocker or Major bug." -->
+<!-- data-v: "ready" or "not-ready". Reasons: every Blocker/Major count and every blocked session. Ready: one line "All sessions complete; no Blocker or Major bug."
+     Depth: smoke, standard or full, with what it covers in a few words. -->
 <section class="verdict" data-v="{{not-ready}}" aria-label="Verdict">
 <b>{{Not ready}}</b>
+<p class="depth">Depth: <b>{{standard}}</b> · {{every item once in Chromium, scripts replayed on 4 browser and size combinations}}</p>
 <ul><li>{{1 Blocker, 2 Major open}}</li><li>{{Session 04 blocked: android: no emulator}}</li></ul>
 </section>
 
@@ -142,6 +146,25 @@ footer{color:var(--dim);font-size:13px}
 <tr><th>Session</th><th>Title</th><th>Model</th><th>Copies</th><th>Status</th></tr>
 <!-- One row per session. Status cell class st-complete or st-blocked ("Blocked: <copy>: <reason>"). -->
 <tr><td>{{01}}</td><td>{{title}}</td><td>{{opus high}}</td><td>{{chromium, webkit}}</td><td class="st-complete">Complete</td></tr>
+</table></div>
+</section>
+
+<!-- What this depth did not test (stages.md "Not tested at this depth"): one li per line. At full depth with nothing left out: one li "Nothing: full depth tests every item on every copy, size and orientation." -->
+<section class="blk">
+<h2>Not tested at this depth</h2>
+<ul>
+<li>{{Extended items: T-021 Animation on the dashboard, T-030 Load time}}</li>
+<li>{{Cells outside the pairwise set: webkit-tablet, chromium-phone-landscape}}</li>
+</ul>
+</section>
+
+<!-- One row per stage from timing.json, in run order: wall-clock span (first start to last end), the model and effort ("script, no model" for scripted stages; one model per session for explore, copy test and native, e.g. "sonnet medium (01), opus high (02)"), and how many agents or script runs. Last row: the total span. -->
+<section class="blk">
+<h2>Time per stage</h2>
+<div class="tw"><table>
+<tr><th>Stage</th><th>Time</th><th>Model</th><th>Runs</th></tr>
+<tr><td>{{gate}}</td><td>{{3 min 10 s}}</td><td>{{script, no model}}</td><td>{{1}}</td></tr>
+<tr><td>Total</td><td>{{24 min}}</td><td></td><td></td></tr>
 </table></div>
 </section>
 

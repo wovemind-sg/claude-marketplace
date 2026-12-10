@@ -1,0 +1,35 @@
+{
+  "prompt": "/pre-deploy-tests:run against the sample app in evals/fixture (start it with: python3 app.py --port 8123), at depth full and at depth smoke",
+  "fixture": "fixture/app.py",
+  "env": {
+    "TEST_EMAIL": "test@example.com",
+    "TEST_PASSWORD": "secret"
+  },
+  "planted_bugs": [
+    {
+      "id": 1,
+      "route": "/",
+      "what": "horizontal overflow at 360 px (banner 420 px wide)"
+    },
+    {
+      "id": 2,
+      "route": "/",
+      "what": "text input under 16 px (search, 13 px)"
+    },
+    {
+      "id": 3,
+      "route": "/",
+      "what": "Checkout button off-screen in phone landscape (fixed, top 480 px)"
+    },
+    {
+      "id": 4,
+      "route": "/signup",
+      "what": "missing server-side validation (empty or malformed email accepted)"
+    },
+    {
+      "id": 5,
+      "route": "/",
+      "what": "image without alt (logo)"
+    }
+  ]
+}

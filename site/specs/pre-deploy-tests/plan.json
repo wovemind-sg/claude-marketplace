@@ -149,6 +149,10 @@
           "text": "If `user-flows.md` exists, every flow becomes a test item. If not, it offers to extract the flows first, or plans from the code."
         },
         {
+          "type": "text",
+          "text": "Every test item is tagged logic or UI, and core or extended, so `/pre-deploy-tests:run` can test less at a lower depth from the same plan. Items whose user flow has a generated test are skipped by the run when that test passes. Your unit tests and flow tests are not planned as items: the run runs them first."
+        },
+        {
           "type": "list",
           "title": "Areas it covers",
           "items": [
@@ -185,7 +189,7 @@
               "No"
             ],
             [
-              "`record.json`: what the next plan needs to test only the change",
+              "`record.json`: what the next plan needs to test only the change, and the commands the run uses (unit tests, database clone), found in the repo",
               "Yes, after you agree"
             ]
           ]

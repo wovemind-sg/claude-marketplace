@@ -123,7 +123,7 @@ Every item with `Flow test: yes` whose flow passed on every web copy in play is 
 
 ## 8. When a session's units end
 
-A session is `active` from its first unit's start. When its last unit ends, set it in `progress.md` to `complete` when every unit ran every item it had, else `blocked: <copy>: <reason>` (its bugs still count). Its inbox folders stay for the merge, so an interrupted run resumes after the last finished session. Print one line: `Session NN: <passed>, <failed>, <blocked> items`.
+A session is `active` from its first unit's start. When its last unit ends, set it in `progress.md` to `complete` when every unit ran every item it had (a replay run dropped as a script problem does not count against it: it goes on the "Not tested at this depth" list), else `blocked: <copy>: <reason>` (its bugs still count). Its inbox folders stay for the merge, so an interrupted run resumes after the last finished session. Print one line: `Session NN: <passed>, <failed>, <blocked> items`.
 
 ## 9. Merge once
 

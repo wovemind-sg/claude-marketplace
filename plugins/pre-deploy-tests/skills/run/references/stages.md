@@ -125,9 +125,11 @@ For every item with "Kind: ui", save a script <abs>/.pre-deploy-tests/scripts/<N
 - one expression, async page => { ... }; BASE (the app URL) is in scope and the page is already logged in;
 - navigate relative to BASE (await page.goto(BASE + '/checkout')), never to a fixed host or port;
 - never resize or set a viewport; expect things that hold at every size the session lists (an element is visible and inside the viewport, a total is right), and branch on page.viewportSize() where the UI differs by size (a menu behind a toggle);
+- move focus with page.keyboard.press(page.context().browser().browserType().name() === 'webkit' ? 'Alt+Tab' : 'Tab'), because WebKit's plain Tab skips links and buttons;
 - throw new Error('<what was expected and what happened>') on a failed expectation.
 Check every script once: MATRIX replay --url <lane url> --scripts <abs scripts dir> --cells <explore cell> --login <abs login.js> --out <abs SCRATCH>/<NN>-explore. A script must pass where the app is right and fail where you found a bug; fix the script until it does.
 "Kind: logic" items are tested here only, by hand or with any script; they get no T-NNN.js.
+An item that only applies at another size or orientation than the cell above (a phone-only control, rotation mid-flow) is not blocked: test it by hand once at a size and orientation the session lists (playwright-cli resize), and give it no T-NNN.js.
 
 Reproduce each bug: a bug with a script by running MATRIX replay on a folder holding only that script, with --repeat 3, and write "reproduced: <failed>/3 (<cell>, script)"; a bug with no script by hand 3 times, as the record format says.
 found by: "explore, session NN, T-NNN, <model>".
@@ -178,14 +180,14 @@ Merge every finding in <abs>/.pre-deploy-tests/bugs/inbox/ into numbered bugs. F
 followed by these steps, pasted into the prompt:
 
 1. Read every `finding.md` in every inbox folder (`gate`, `sweep-checks`, `sweep-review`, `<NN>-explore`, `<NN>-replay`, `<NN>-<copy>`), against the format in `${CLAUDE_SKILL_DIR}/references/bug-record.md`.
-2. **Duplicates:** findings with the same symptom on the same screen in different copies, cells, sizes, orientations, stages or sessions, or plainly the same cause, are one bug that lists every place under `where` and every stage under `found by`. Also compare against the `bugs/BUG-NNN/` folders already there (from a run before a resume): the same bug seen again gets its new places added, not a new number.
-3. **Number** each new bug `BUG-NNN`: one more than the highest existing number, three digits. Write `bugs/BUG-NNN/bug.md` (id filled in, also in the "Fix prompt" title and script path; places, reproduction counts and captures combined; the highest severity found), move its captures into `bugs/BUG-NNN/captures/` named `<copy>-<size>-<orientation>[-<n>].<ext>`, and its scripts to `bugs/BUG-NNN/repro.<ext>` (`repro-<copy>.<ext>` when they differ). A bug found by a saved item script gets that script as `repro.js`; under "Reproduction script" write how to run it: copy it into an empty folder as `T-NNN.js` and run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run/scripts/matrix.py replay --url <app url> --scripts <that folder> --cells <cell> --repeat 3 --login .pre-deploy-tests/scripts/login.js --out <scratch folder>` (the login placeholders are filled from the same environment variables). Check that every UI bug has a capture of the right kind; a moving bug without a recording is incomplete, so say so under Captures.
-4. Keep every `results.md` as `bugs/results/<folder name>.md` and delete the inbox folders.
+2. **Duplicates:** findings with the same symptom on the same screen in different copies, cells, sizes, orientations, stages or sessions, or plainly the same cause, are one bug that lists every place under `where` and every stage under `found by`. Also compare against the `bugs/BUG-NNN/` folders already there (from a run before a resume): the same bug seen again gets its new places added, not a new number. Read every `results.md` too: a fail line that names a slug from another folder (a replay that failed the same way as its explore finding) adds its cell to that finding's places.
+3. **Number** each new bug `BUG-NNN`: one more than the highest existing number, three digits. Write `bugs/BUG-NNN/bug.md` (id filled in, also in the "Fix prompt" title and script path; places, reproduction counts and captures combined; the highest severity found), move its captures into `bugs/BUG-NNN/captures/` named `<cell>[-<n>].<ext>` for web (`chromium-desktop`, `webkit-phone-landscape`) and `<copy>-<size>-<orientation>[-<n>].<ext>` for native, and its scripts to `bugs/BUG-NNN/repro.<ext>` (`repro-<copy>.<ext>` when they differ). A bug found by a saved item script gets that script as `repro.js`; under "Reproduction script" write how to run it: copy it into an empty folder as `T-NNN.js` and run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run/scripts/matrix.py replay --url <app url> --scripts <that folder> --cells <cell> --repeat 3 --login .pre-deploy-tests/scripts/login.js --out <scratch folder>` (the login placeholders are filled from the same environment variables). Check that every UI bug has a capture of the right kind; a moving bug without a recording is incomplete, so say so under Captures.
+4. Keep every `results.md` as `bugs/results/<folder name>.md`. Delete the inbox folders only after every capture and script in them has been moved into its `BUG-NNN` folder.
 5. End with one line per session: `Session NN: <n> new bugs, <m> seen again`, and one for gate and sweep.
 
 ## Timing
 
-`.pre-deploy-tests/timing.json` is one JSON object; append one entry per stage and per agent or script run, and never rewrite earlier entries (a resumed run adds to them):
+`.pre-deploy-tests/timing.json` is one JSON object; append one entry per stage and per agent or script run, and never rewrite earlier entries (a resumed run adds to them). An agent spawned in the background ends when its completion notification arrives, not when the spawn call returns: take its end time then.
 
 ```json
 {"depth": "standard", "entries": [

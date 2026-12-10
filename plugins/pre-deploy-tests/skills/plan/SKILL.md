@@ -112,7 +112,7 @@ Invoke `/plan-tools:split-plan` with no model word and follow it, with these ove
 
 - The plan is `.pre-deploy-tests/SPEC.md`; it already exists, so skip split-plan's step 1b. Write the output under `.pre-deploy-tests/` (`.pre-deploy-tests/CLAUDE.md`, `.pre-deploy-tests/progress.md`, `.pre-deploy-tests/sessions/session-NN.md`), not `.planning/`.
 - Use the sessions the user approved in step 6. Write at least one session file even if the plan is small: the run skill reads sessions.
-- Sessions test; they do not build. They do not end in a commit and do not update the project's root `CLAUDE.md`; leave both out of the session files.
+- Sessions test; they do not build. They do not end in a commit, do not update the project's root `CLAUDE.md` and do not set their own status in `progress.md` (the run skill does); leave all three out of the session files.
 - Every session file starts with these lines, exactly as named, right under its title:
 
   ```

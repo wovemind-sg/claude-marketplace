@@ -167,19 +167,23 @@ def full_cells(browsers, sizes, orientations):
 
 
 def pairwise_cells(browsers, sizes, orientations):
-    """Smallest greedy set where every browser, size and orientation appears at least once; the explore cell
-    (first browser at the largest size, portrait) is always in it."""
+    """Every size-and-orientation combination once, browsers rotated across them (the explore cell, the first
+    browser at the largest size, portrait, comes first); a browser still unused gets a cell on the explore combination."""
     cells = full_cells(browsers, sizes, orientations)
     if not cells:
         return []
-    values = lambda c: {("b", c["browser"]), ("s", c["size"]), ("o", c["orientation"])}
-    widest = max(cells, key=lambda c: (c["width"] * c["height"], c["orientation"] == "portrait", c["browser"] == browsers[0]))
+    widest = max(cells, key=lambda c: (c["width"] * c["height"], c["orientation"] == "portrait"))
     explore = next((c for c in cells if c["size"] == widest["size"] and c["browser"] == browsers[0] and c["orientation"] == "portrait"), widest)
-    chosen, need = [explore], set().union(*map(values, cells)) - values(explore)
-    while need:
-        best = max(cells, key=lambda c: len(values(c) & need))
-        chosen.append(best)
-        need -= values(best)
+    combos = []
+    for c in cells:
+        k = (c["size"], c["orientation"])
+        if k not in combos:
+            combos.append(k)
+    combos.remove((explore["size"], explore["orientation"]))
+    chosen = [explore] + [make_cell(browsers[(i + 1) % len(browsers)], s, o) for i, (s, o) in enumerate(combos)]
+    for b in browsers:
+        if b not in {c["browser"] for c in chosen}:
+            chosen.append(make_cell(b, explore["size"], explore["orientation"]))
     return chosen
 
 
@@ -372,6 +376,8 @@ def selftest():
     assert len(pw) < len(full)
     assert {c["browser"] for c in pw} == set(B) and {c["size"] for c in pw} == set(S) and {c["orientation"] for c in pw} == set(O)
     assert pw[0]["name"] == "chromium-desktop", pw[0]["name"]  # explore cell
+    assert {(c["size"], c["orientation"]) for c in pw} == {(c["size"], c["orientation"]) for c in full}  # every combination
+    assert [c["name"] for c in pairwise_cells(B, ["phone", "desktop"], O)] == ["chromium-desktop", "webkit-phone", "chromium-phone-landscape"]
     assert pairwise_cells(["webkit", "chromium"], ["phone"], ["portrait"])[0]["name"] == "webkit-phone"
     assert pairwise_cells(B, ["desktop"], O) == [make_cell("chromium", "desktop", "portrait"), make_cell("webkit", "desktop", "portrait")]
     for c in full:

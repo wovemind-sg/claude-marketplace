@@ -27,7 +27,7 @@ All paths below are relative to the repository root (`git rev-parse --show-tople
 
 Use `--depth` when given. Otherwise ask (AskUserQuestion) "How thoroughly should this run test?", with these options, each saying what it skips:
 
-- **Standard (Recommended):** every item once in Chromium, then the saved scripts replayed on a pairwise set of browsers and sizes (every browser, size and orientation at least once). Skips the browser and size combinations outside that set.
+- **Standard (Recommended):** every item once in Chromium, then the saved scripts replayed on a pairwise set of browsers and sizes (every size-and-orientation combination, every browser, and the explore cell, each at least once). Skips the browser and size combinations outside that set.
 - **Smoke:** core items only, once in Chromium; the page sweep on Chromium and WebKit at phone and desktop size, portrait. Skips extended items (performance, deeper accessibility, animation, visual consistency, typography), the replay on other sizes and every landscape check. Stops at the first Blocker.
 - **Full:** one agent per platform copy at every size and orientation, as before the depth choice existed. Skips nothing; takes the longest.
 
@@ -107,7 +107,7 @@ Every stage below becomes work units, and every session's units go into one queu
 
 Which items a unit tests: at `smoke`, `core` items only; at `standard` and `full`, every item. Items that passed their flow test in the gate are already done. A `logic` item runs in one unit only, on the copy and size it lists (explore, or that copy's unit at `full`). Every stage's commands and prompts are in `stages.md` under the unit's name.
 
-**Reproduction:** at `smoke` and `standard`, a bug found by a saved script is reproduced by running that script 3 times (`--repeat 3`), with no model. A bug with no script, and every bug at `full`, is reproduced 3 times by the agent that found it, as before.
+**Reproduction:** at `smoke` and `standard`, a bug found by a saved script is reproduced by running that script 3 times (`--repeat 3`), with no model. A bug with no script, and every bug at `full`, is reproduced 3 times by the agent that found it, as before. A place seen again in replay is reproduced with the script three times (`matrix.py replay --repeat 3`) before it is recorded, like any scripted reproduction.
 
 **Fail fast:** when it is on, a finding of severity Blocker (an agent's last line counts them; scripted findings are counted when their triage agent ends) stops new units from starting. Units already running finish. Sessions that never started stay `not_started`, and the page says the run stopped early.
 

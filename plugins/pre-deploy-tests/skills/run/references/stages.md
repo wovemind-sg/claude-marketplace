@@ -35,7 +35,7 @@ A cell is one browser at one size and orientation, named `<browser>-<size>[-land
 | standard | `MATRIX cells --browsers <all> --sizes <all> --orientations <all> --mode pairwise` |
 | full | `MATRIX cells --browsers <all> --sizes <all> --orientations <all> --mode full` |
 
-The **explore cell** is `chromium` (else the first web copy in play) at the largest chosen size, portrait. With `--mode pairwise` it is always the first cell printed. The **replay cells** at `standard` are the pairwise cells without the explore cell. Pass cells to `replay` and `sweep` as `--cells <name>,<name>`.
+The **explore cell** is `chromium` (else the first web copy in play) at the largest chosen size, portrait. With `--mode pairwise` it is always the first cell printed; the rest are every other size-and-orientation combination once (a desktop has no landscape), with the browsers rotated across them and every browser at least once. The **replay cells** at `standard` are the pairwise cells without the explore cell. Pass cells to `replay` and `sweep` as `--cells <name>,<name>`.
 
 ## Stage models
 
@@ -49,6 +49,8 @@ The job descriptions to give `/model-picker:pick-model`, one call per stage:
 | Merge and dedupe | Merge bug findings from many test agents and scripts into numbered bug records: find duplicates across browsers, sizes and sessions, combine their places, captures and counts, and keep the highest severity. |
 
 ## Gate
+
+When there is nothing to run (no `launch.tests` and no generated flow tests), run no gate: record it in timing as skipped, with the reason in `note`, and list it under "Not tested at this depth" on the page.
 
 Run on lane 1, from its worktree (`.pre-deploy-tests/worktrees/shared`, or `lane-1` in a template project). An integration target has no lanes: add `git worktree add --detach .pre-deploy-tests/worktrees/gate <last_planned_sha>` for the gate and use `target.url` as the lane URL.
 
@@ -131,6 +133,8 @@ Check every script once: MATRIX replay --url <lane url> --scripts <abs scripts d
 "Kind: logic" items are tested here only, by hand or with any script; they get no T-NNN.js.
 An item that only applies at another size or orientation than the cell above (a phone-only control, rotation mid-flow) is not blocked: test it by hand once at a size and orientation the session lists (playwright-cli resize), and give it no T-NNN.js.
 
+Name each capture `<cell>[-<n>].png` after the cell (`chromium-desktop`, `chromium-phone-landscape`): desktop has no orientation suffix, only a phone or tablet in landscape ends in `-landscape`.
+
 Reproduce each bug: a bug with a script by running MATRIX replay on a folder holding only that script, with --repeat 3, and write "reproduced: <failed>/3 (<cell>, script)"; a bug with no script by hand 3 times, as the record format says.
 found by: "explore, session NN, T-NNN, <model>".
 Write <abs>/.pre-deploy-tests/bugs/inbox/<NN>-explore/results.md: one line per item: T-NNN, <cell>, pass | fail <slug> | blocked <reason>.
@@ -149,7 +153,7 @@ It prints and writes `SCRATCH/replay-<NN>/replay.json`: per cell, per script, ea
 ```
 Replay results: <abs SCRATCH>/replay-<NN>/replay.json. Scripts: <abs>/.pre-deploy-tests/scripts/<NN>/. Session file: <abs session file>.
 Each failed run is a saved script that passed at <explore cell> and failed at another cell. Read its error and screenshot and the script. Decide: the app is wrong at this cell (a real bug), or the script is (a selector or expectation that does not hold at this size). Drop script problems: list each in results.md as "blocked script problem: <why>".
-For each real bug, reproduce it: MATRIX replay on a folder holding only that script, --cells <the failing cells> --repeat 3 --login <abs login.js> --out <abs SCRATCH>/repro-<NN>, and write "reproduced: <failed>/3 (<cell>, script)". The failure screenshot is the capture.
+For each real bug, even one the explore unit already recorded, reproduce it (a replayed place is never recorded from the one failing run): MATRIX replay on a folder holding only that script, --cells <the failing cells> --repeat 3 --login <abs login.js> --out <abs SCRATCH>/repro-<NN>, and write "reproduced: <failed>/3 (<cell>, script)". The failure screenshot is the capture.
 found by: "replay, session NN, T-NNN, <model>".
 Write <abs>/.pre-deploy-tests/bugs/inbox/<NN>-replay/results.md: one line per script and cell: T-NNN, cell, pass | fail <slug> | blocked <reason>.
 ```
@@ -179,6 +183,7 @@ Merge every finding in <abs>/.pre-deploy-tests/bugs/inbox/ into numbered bugs. F
 
 followed by these steps, pasted into the prompt:
 
+0. A finding seen again in a replay keeps its own `--repeat 3` count; never write `1/1`.
 1. Read every `finding.md` in every inbox folder (`gate`, `sweep-checks`, `sweep-review`, `<NN>-explore`, `<NN>-replay`, `<NN>-<copy>`), against the format in `${CLAUDE_SKILL_DIR}/references/bug-record.md`.
 2. **Duplicates:** findings with the same symptom on the same screen in different copies, cells, sizes, orientations, stages or sessions, or plainly the same cause, are one bug that lists every place under `where` and every stage under `found by`. Also compare against the `bugs/BUG-NNN/` folders already there (from a run before a resume): the same bug seen again gets its new places added, not a new number. Read every `results.md` too: a fail line that names a slug from another folder (a replay that failed the same way as its explore finding) adds its cell to that finding's places.
 3. **Number** each new bug `BUG-NNN`: one more than the highest existing number, three digits. Write `bugs/BUG-NNN/bug.md` (id filled in, also in the "Fix prompt" title and script path; places, reproduction counts and captures combined; the highest severity found), move its captures into `bugs/BUG-NNN/captures/` named `<cell>[-<n>].<ext>` for web (`chromium-desktop`, `webkit-phone-landscape`) and `<copy>-<size>-<orientation>[-<n>].<ext>` for native, and its scripts to `bugs/BUG-NNN/repro.<ext>` (`repro-<copy>.<ext>` when they differ). A bug found by a saved item script gets that script as `repro.js`; under "Reproduction script" write how to run it: copy it into an empty folder as `T-NNN.js` and run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run/scripts/matrix.py replay --url <app url> --scripts <that folder> --cells <cell> --repeat 3 --login .pre-deploy-tests/scripts/login.js --out <scratch folder>` (the login placeholders are filled from the same environment variables). Check that every UI bug has a capture of the right kind; a moving bug without a recording is incomplete, so say so under Captures.
@@ -205,4 +210,4 @@ The list on the page and in the report, built in step 2 and completed after the 
 - `smoke`: the extended items (T-NNN numbers and titles); every cell outside the smoke cells (landscape, tablet and other sizes, Firefox); UI items tested only at the explore cell.
 - `standard`: the cells outside the pairwise set; UI items whose replay was dropped as a script problem, with their cells.
 - `full`: nothing by depth.
-- Every depth: items left `blocked`, and sessions that never started (fail fast or a stop after the gate).
+- Every depth: the gate, when it had nothing to run (skipped, with the reason); items left `blocked`, and sessions that never started (fail fast or a stop after the gate).

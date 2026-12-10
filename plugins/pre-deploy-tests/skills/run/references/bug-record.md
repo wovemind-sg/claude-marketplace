@@ -10,7 +10,7 @@ The format every test agent writes a finding in, and the run skill writes a numb
   ```
   bugs/BUG-NNN/
     bug.md          the record below, with the id filled in
-    captures/       <copy>-<size>-<orientation>[-<n>].png | .webm | .mov | .mp4
+    captures/       <copy>-<size>[-landscape][-<n>].png | .webm | .mov | .mp4  (no orientation suffix for desktop or portrait)
     repro.<ext>     the reproduction script, if one was used (repro-<copy>.<ext> when the copies needed different scripts)
   ```
 

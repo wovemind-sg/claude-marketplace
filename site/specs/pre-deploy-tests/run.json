@@ -92,7 +92,7 @@
             ],
             [
               "Standard (recommended)",
-              "Every item once in Chromium, then the saved scripts on a pairwise set: every browser, size and orientation at least once",
+              "Every item once in Chromium, then the saved scripts on a pairwise set: every size-and-orientation combination and every browser at least once",
               "Browser and size combinations outside that set"
             ],
             [

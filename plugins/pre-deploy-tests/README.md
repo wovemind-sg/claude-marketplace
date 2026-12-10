@@ -64,6 +64,6 @@ None. Test credentials are named by environment variables in `.pre-deploy-tests/
 | Fix takes only bugs marked Fix; undecided bugs are skipped unless you say otherwise when asked. | the Fix / Skip switch on the page, or the undecided-bugs question |
 | The highest model a fix gets is Opus; a pick above it gets Opus with one more effort level. | the highest-model question, asked every fix run |
 | One PR per bug, squash auto-merged; the next bug starts only after the merge. | none |
-| A run tests at standard depth: every item once in Chromium, then scripts on a pairwise set of browsers and sizes. | the depth question, or `--depth smoke` / `--depth full` |
+| A run tests at standard depth: every item once in Chromium, then scripts on a pairwise set of browsers and sizes (every size-and-orientation combination and every browser at least once). | the depth question, or `--depth smoke` / `--depth full` |
 | A smoke run stops starting new work at the first Blocker; other depths carry on. | `--fail-fast` |
 | Scripted stages (gate, sweep, replay, scripted reproduction) use no model; the others use the cheapest model pick-model allows, capped by the plan's highest model. | the stage-model question, asked every run |

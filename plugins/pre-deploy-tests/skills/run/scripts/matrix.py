@@ -256,6 +256,16 @@ def parse_result(stdout):
     return json.loads(json.loads(lines[lines.index("### Result") + 1]))
 
 
+def cli_error(stdout):
+    """The message playwright-cli prints under '### Error' (it never echoes the script there), else None."""
+    lines = stdout.splitlines()
+    if "### Error" not in lines:
+        return None
+    rest = lines[lines.index("### Error") + 1:]
+    end = next((i for i, x in enumerate(rest) if x.startswith("### ")), len(rest))
+    return " ".join(x.strip() for x in rest[:end] if x.strip())[:400] or None
+
+
 def cli(cwd, sess, *args):
     for attempt in range(2):
         p = subprocess.run(["playwright-cli", f"-s={sess}", *args], cwd=cwd, capture_output=True, text=True)
@@ -263,7 +273,9 @@ def cli(cwd, sess, *args):
             break
         time.sleep(1)  # open can answer "not open" on the very next command
     if p.returncode or "### Error" in p.stdout.splitlines():
-        raise RuntimeError(f"playwright-cli {args[0]} failed (exit {p.returncode}; output not shown: it may hold a secret)")
+        err = cli_error(p.stdout)  # run_all scrubs every env value a placeholder used out of it
+        raise RuntimeError(f"playwright-cli {args[0]} failed (exit {p.returncode}): " + err if err else
+                           f"playwright-cli {args[0]} failed (exit {p.returncode}; no error message, other output not shown: it may hold a secret)")
     return p.stdout
 
 
@@ -416,6 +428,8 @@ def selftest():
     assert "__LOGIN__" not in js and "__DATA__" not in js and js.count('"k": "__SCRIPTS__"') == 1
     assert "const LOGIN = null;" in build_js(SWEEP_JS, {}) and "__CHECKS__" not in build_js(SWEEP_JS, {})
     assert parse_result('x\n### Result\n"{\\"a\\":1}"\n### Ran') == {"a": 1}
+    assert cli_error("### Error\nSyntaxError: missing )\n### Ran\nx") == "SyntaxError: missing )"
+    assert cli_error("### Result\n\"x\"") is None and cli_error("### Error\n") is None
     try:
         parse_result("nothing")
         raise AssertionError("expected ValueError")

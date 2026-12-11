@@ -1,7 +1,7 @@
 {
   "name": "compliance-audit",
   "description": "Audits a product repo (FastAPI/Go backends, Postgres, Redis, Railway, native iOS/Android incl. Capacitor, web/SaaS) for legal and regulatory compliance gaps: privacy (GDPR/UK, US states, Israel, Singapore), app store rules, EU digital acts (DSA, AI Act, CRA, EAA), payments, AI features, minors, open-source licensing/SBOM and security baseline. Does the minimal work that makes you compliant: reports only what is required now or within 12 months, takes the most lenient defensible stance on grey areas and asks no business or legal questions. Publishes a claude.ai Artifact report with findings ranked by legal risk — each explaining the rule, file:line evidence, the fix and the owner — plus shared In progress / Done / Won't fix statuses. An apply skill then implements the open cards one PR at a time, in dependency order, until merged, asking technical questions only, and finishes with a private lawyer review page of every legal decision. Not legal advice.",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "author": {
     "name": "Wovemind"
   },

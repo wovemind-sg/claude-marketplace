@@ -16,7 +16,9 @@ MAIN=$(c=$(git rev-parse --path-format=absolute --git-common-dir); [ "${c##*/}" 
 
 In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
 
-**Old location:** if `MAIN/.pre-deploy-tests/` is empty or missing and the current checkout root has a `.pre-deploy-tests/` with files, move its contents into `MAIN/.pre-deploy-tests/` (copy `record.json`, since it may be committed), say so in one line and continue.
+**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` (or is empty or missing; a committed `record.json` alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/` (copy its `record.json` only when `MAIN` has none, since it may be committed), say so in one line and continue.
+
+**Absolute paths in commands.** A relative `.pre-deploy-tests/…` in a shell command or an agent prompt resolves in the current checkout or a lane worktree, not in `MAIN`. Write every such path as `$MAIN/.pre-deploy-tests/…` (an absolute path in agent prompts).
 
 ## 1. Guards and the page
 

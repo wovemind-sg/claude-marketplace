@@ -1,6 +1,6 @@
 # Stages of the run
 
-The details behind `SKILL.md` steps 2 to 10: the depth table, the commands of every scripted stage, and the prompt of every agent. `MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`, `SCRATCH` the scratch folder outside the repository, `<lane url>` the URL of the lane a unit runs on. Before spawning an agent, fill in every `<...>` and absolute path in its prompt, and write `MATRIX`, `${CLAUDE_SKILL_DIR}` and `<abs>` (`MAIN` from `SKILL.md`) out in full (this skill's folder), because the agent cannot resolve them.
+The details behind `SKILL.md` steps 2 to 10: the depth table, the commands of every scripted stage, and the prompt of every agent. `MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`, `SCRATCH` the scratch folder outside the repository, `<lane url>` the URL of the lane a unit runs on. Before spawning an agent, fill in every `<...>` and absolute path in its prompt, and write `MATRIX`, `${CLAUDE_SKILL_DIR}` (this skill's folder) and `<abs>` (`MAIN` from `SKILL.md`) out in full, because the agent cannot resolve them. Every `.pre-deploy-tests/…` path in a command or prompt below is `<abs>/.pre-deploy-tests/…`, never relative to a worktree.
 
 ## Depths
 

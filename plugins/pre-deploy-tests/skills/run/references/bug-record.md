@@ -91,7 +91,7 @@ Steps to reproduce:
 1. ...
 Expected: <Expected>.
 Suspected cause: <file:line and why, or "unknown: start from <screen or handler>">.
-Reproduction script: .pre-deploy-tests/bugs/BUG-NNN/repro.<ext> (how to run it), or none.
+Reproduction script: <abs>/.pre-deploy-tests/bugs/BUG-NNN/repro.<ext> (how to run it), or none.
 Verify: re-run the steps (or the script) on every place listed above and confirm <Expected>; for a UI bug, take an "after" capture at the same size, orientation and copy as the "before" capture.
 Change only what this bug needs.
 ```

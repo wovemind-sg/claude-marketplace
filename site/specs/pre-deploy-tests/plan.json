@@ -236,7 +236,7 @@
       "blocks": [
         {
           "type": "table",
-          "title": "Files in .pre-deploy-tests/",
+          "title": "Files in .pre-deploy-tests/ (in the main checkout, so deleting a worktree keeps them)",
           "columns": [
             "File",
             "Committed"

@@ -8,7 +8,15 @@ argument-hint: "[artifact url]"
 
 Turn every bug the user marked **Fix** on the bug review page into a merged pull request, one bug per PR, in series. You are the orchestrator: subagents reproduce and fix; you choose the order, ship, wait for the merge and keep the page up to date. People decided on the page what to fix, so do not second-guess a choice; ask only where the page leaves a gap (undecided bugs, the model cap).
 
-All paths below are relative to the repository root (`git rev-parse --show-toplevel`). Run git commands from there.
+**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. Find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
+
+```
+MAIN=$(c=$(git rev-parse --path-format=absolute --git-common-dir); [ "${c##*/}" = .git ] && dirname "$c" || echo "$c/pre-deploy-tests")
+```
+
+In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
+
+**Old location:** if `MAIN/.pre-deploy-tests/` is empty or missing and the current checkout root has a `.pre-deploy-tests/` with files, move its contents into `MAIN/.pre-deploy-tests/` (copy `record.json`, since it may be committed), say so in one line and continue.
 
 ## 1. Guards and the page
 

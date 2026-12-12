@@ -1,6 +1,6 @@
 # record.json
 
-`.pre-deploy-tests/record.json` is the only committed file of the plugin. The plan skill writes it at the end of every plan; the next plan reads it to test only what changed. The run skill reads the profile, target and launch commands from it.
+`.pre-deploy-tests/record.json` (in the main checkout, copied into the current checkout before it is committed) is the only committed file of the plugin. The plan skill writes it at the end of every plan; the next plan reads it to test only what changed. The run skill reads the profile, target and launch commands from it.
 
 ## Schema
 
@@ -106,7 +106,7 @@ Each selected session is re-planned from the current code (its items may have ch
 
 Bug files are not committed, so look for them in this order:
 
-1. Local `.pre-deploy-tests/bugs/BUG-NNN/bug.md` (before step 2 of the skill archives them).
+1. `.pre-deploy-tests/bugs/BUG-NNN/bug.md` in the main checkout's store (before step 2 of the skill archives them).
 2. Otherwise the latest bug review page: Artifact `action: "list"`, the newest artifact titled "… Pre-deploy Tests" whose `data-repo` matches this repo. Read its cards.
 
 Read each bug's choice from the page's shared state (Artifact `read_db`, collection `choice`, doc id = bug id, value `fix` or `skip`). Re-test every bug whose choice is `fix` or that has no choice yet (undecided). Skip those marked `skip`. If no page exists, re-test every local bug. Each re-test item quotes the bug's steps and expected result and traces to its `BUG-NNN`.

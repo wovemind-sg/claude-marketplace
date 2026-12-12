@@ -10,7 +10,17 @@ Execute the test sessions in `.pre-deploy-tests/sessions/`, record what breaks, 
 
 The run is fast because the expensive work, a model driving a browser, happens once: code repeats it on the other browsers and sizes (`matrix.py`), and work that needs no judgment never gets a model. Read `${CLAUDE_SKILL_DIR}/references/stages.md` now: it holds the depth table, every stage's commands and the agent prompts this file refers to.
 
-All paths below are relative to the repository root (`git rev-parse --show-toplevel`). Run git commands from there. `MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`. `SCRATCH` is a scratch folder outside the repository (the session's scratchpad, else `mktemp -d`): `matrix.py` output, `axe.min.js` and playwright-cli runs go there, never into the repo root.
+**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. Find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
+
+```
+MAIN=$(c=$(git rev-parse --path-format=absolute --git-common-dir); [ "${c##*/}" = .git ] && dirname "$c" || echo "$c/pre-deploy-tests")
+```
+
+In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
+
+**Old location:** if `MAIN/.pre-deploy-tests/` is empty or missing and the current checkout root has a `.pre-deploy-tests/` with files, move its contents into `MAIN/.pre-deploy-tests/` (copy `record.json`, since it may be committed), say so in one line and continue.
+
+`MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`. `SCRATCH` is a scratch folder outside the repository (the session's scratchpad, else `mktemp -d`): `matrix.py` output, `axe.min.js` and playwright-cli runs go there, never into the repo root.
 
 ## 1. Arguments, the plan and resume
 

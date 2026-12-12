@@ -277,7 +277,7 @@
         },
         {
           "type": "text",
-          "text": "The page is a private Artifact; share it from claude.ai. Choices are shared with everyone who opens it, and only editors can change them. Bug files stay in `.pre-deploy-tests/bugs/`."
+          "text": "The page is a private Artifact; share it from claude.ai. Choices are shared with everyone who opens it, and only editors can change them. Bug files stay in `.pre-deploy-tests/bugs/` in the main checkout."
         }
       ]
     }

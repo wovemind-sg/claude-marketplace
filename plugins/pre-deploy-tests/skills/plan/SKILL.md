@@ -8,26 +8,36 @@ argument-hint: "[--full]"
 
 Write a test plan for the app in the current repository and split it into test sessions that `/pre-deploy-tests:run` executes. This skill plans only: it never runs a test and never changes app code.
 
-Everything the skill writes goes under `.pre-deploy-tests/` at the repository root. Only `.pre-deploy-tests/record.json` is committed; it is what the next plan needs to test only what changed. Everything else (spec, sessions, bugs, captures, worktrees, archive) stays local.
+Everything the skill writes goes under `.pre-deploy-tests/` in the main checkout (below). Only `.pre-deploy-tests/record.json` is committed; it is what the next plan needs to test only what changed. Everything else (spec, sessions, bugs, captures, worktrees, archive) stays local.
+
+**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. Find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
+
+```
+MAIN=$(c=$(git rev-parse --path-format=absolute --git-common-dir); [ "${c##*/}" = .git ] && dirname "$c" || echo "$c/pre-deploy-tests")
+```
+
+In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
+
+**Old location:** if `MAIN/.pre-deploy-tests/` is empty or missing and the current checkout root has a `.pre-deploy-tests/` with files, move its contents into `MAIN/.pre-deploy-tests/` (copy `record.json`, since it may be committed), say so in one line and continue.
 
 ## 1. Guards and arguments
 
 - If the `plan-tools` plugin is not installed (`/plan-tools:split-plan` is not in the skill list), tell the user to install it (`/plugin install plan-tools@wovemind`) and wait.
 - If the `model-picker` plugin is not installed (`/model-picker:pick-model` is not in the skill list), tell the user to install it (`/plugin install model-picker@wovemind`) and wait.
 - `$ARGUMENTS` may hold `--full`, which forces a full plan even when a record exists. Ignore anything else and say so.
-- Run from the repository root (`git rev-parse --show-toplevel`). If the working tree is not a git repository, stop and say the plan needs git.
+- Run git commands from the current checkout root (`git rev-parse --show-toplevel`). If the working tree is not a git repository, stop and say the plan needs git.
 
 ## 2. Full or incremental
 
 Read `${CLAUDE_SKILL_DIR}/references/record.md` now: it holds the record schema and the incremental selection rules this step and steps 3-9 use.
 
-- No `.pre-deploy-tests/record.json`, or `--full`: **full plan**.
+- No `.pre-deploy-tests/record.json` (if only the current checkout has a committed one, for example merged from another machine, copy it into `MAIN/.pre-deploy-tests/` first), or `--full`: **full plan**.
 - A record exists: **incremental plan** of `git diff <last_planned_sha>..HEAD`, following "Incremental selection" in `record.md`. If that section says to fall back to a full plan (baseline missing from history, most of the change in shared code), say why in one line and do a full plan.
 
 Then, in this order:
 
 1. Incremental only: collect the bugs to re-test ("Bugs to re-test" in `record.md`) before anything moves, because step 2 moves the bug files.
-2. If `.pre-deploy-tests/worktrees/` holds worktrees from an earlier run, remove each with `git worktree remove --force <path>`, then `git worktree prune`.
+2. If `.pre-deploy-tests/progress.md` shows a session that is not `complete`, the current run is unfinished: say so and ask whether to archive it anyway; on no, stop. Then, if `.pre-deploy-tests/worktrees/` holds worktrees from an earlier run, remove each with `git worktree remove --force <path>`, then `git worktree prune`.
 3. Move every file and folder in `.pre-deploy-tests/` except `record.json` and `archive/` into `.pre-deploy-tests/archive/<YYYY-MM-DD>/` (add `-2`, `-3` if that folder exists). Old sessions and bugs stay readable there and never mix with the new plan.
 
 ## 3. App profile and the questions
@@ -176,7 +186,9 @@ First run in this repo (no `.pre-deploy-tests` lines in `.gitignore`): ask wheth
 !.pre-deploy-tests/record.json
 ```
 
-Then ask whether to commit the record. On yes, commit `record.json` (and `.gitignore` if it changed) with the message `chore: record pre-deploy test plan`, and nothing else. On no, leave it uncommitted and say the next plan can only diff from it once it is committed.
+When the plan runs in a linked worktree (`git rev-parse --git-dir` differs from `--git-common-dir`), first copy `record.json` to that checkout's `.pre-deploy-tests/record.json`, so the commit lands on the current branch and not on whatever the main checkout has.
+
+Then ask whether to commit the record. On yes, commit the checkout's `.pre-deploy-tests/record.json` (and `.gitignore` if it changed) with the message `chore: record pre-deploy test plan`, and nothing else. On no, leave it uncommitted and say the next plan can only diff from it once it is committed.
 
 ## 9. Publish the commit status
 

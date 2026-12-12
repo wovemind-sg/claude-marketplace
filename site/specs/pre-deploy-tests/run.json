@@ -178,15 +178,15 @@
             },
             {
               "icon": "warning",
-              "label": "Session marked blocked",
+              "label": "Left out, not blocked",
               "arrow": "if left out",
-              "note": "The reason is kept and the run goes on."
+              "note": "Its tests are listed as not tested and the run goes on."
             }
           ]
         },
         {
           "type": "text",
-          "text": "Test credentials come from the environment variables the plan named. Their values are never printed or saved."
+          "text": "Test credentials come from the environment variables the plan named. Their values are never printed or saved. The checks the plan made ready (a test key, a redirect URI, a sandbox account) run again, in case one changed since the plan."
         }
       ]
     },
@@ -212,6 +212,10 @@
         {
           "type": "text",
           "text": "You can type another number. The suggestion is the smallest of: the work units that can run at once (a simulator or emulator counts as two), half the cores, and free RAM minus 4 GB divided by 4 GB."
+        },
+        {
+          "type": "text",
+          "text": "A session the plan gave other app settings (for example Redis off or a paywall off) runs on a lane restarted with those settings and a fresh database, after the tests on default settings. This needs no extra memory. On an integration environment these sessions are left out, because settings cannot be changed on a shared environment."
         }
       ]
     },
@@ -252,7 +256,7 @@
             "What it means for a user, expected and actual result, steps, which stage found it, and how often it reproduced out of 3.",
             "A screenshot for a static bug, a recording for a bug with movement, and the reproduction script.",
             "The suspected cause and a ready-to-use fix prompt.",
-            "At the top: the depth, what it did not test, and the time each stage took with its model."
+            "At the top: the depth, what was not tested (including the tests the plan left out, each with its reason), and the time each stage took with its model."
           ]
         },
         {
@@ -266,7 +270,7 @@
             {
               "title": "Ready",
               "state": "good",
-              "text": "Every session complete and no Blocker or Major bug."
+              "text": "Every session complete and no Blocker or Major bug. Tests left out earlier do not change it; the verdict shows their count, e.g. Ready (23 tests not tested)."
             }
           ],
           "caption": "The verdict at the top of the page."

@@ -10,15 +10,17 @@ Execute the test sessions in `.pre-deploy-tests/sessions/`, record what breaks, 
 
 The run is fast because the expensive work, a model driving a browser, happens once: code repeats it on the other browsers and sizes (`matrix.py`), and work that needs no judgment never gets a model. Read `${CLAUDE_SKILL_DIR}/references/stages.md` now: it holds the depth table, every stage's commands and the agent prompts this file refers to.
 
-**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. Find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
+**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below (except `record.json`, see **The record**) means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. If the working tree is not a git repository, stop and say this skill needs git. Otherwise find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
 
 ```
-MAIN=$(c=$(git rev-parse --path-format=absolute --git-common-dir); [ "${c##*/}" = .git ] && dirname "$c" || echo "$c/pre-deploy-tests")
+MAIN=$(git worktree list --porcelain | awk 'NR==1{sub(/^worktree /,""); p=$0} NR==2{print (/^bare/ ? p "/pre-deploy-tests" : p); exit}')
 ```
 
-In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
+`MAIN` is the first `worktree` path of `git worktree list --porcelain` (the main worktree). In a bare-repo layout (that entry is followed by `bare`) there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree; with `--separate-git-dir` or a submodule git reports the git directory, which is also outside every worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
 
-**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` (or is empty or missing; a committed `record.json` alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/` (copy its `record.json` only when `MAIN` has none, since it may be committed), say so in one line and continue.
+**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` or `record.backup.json` (or is empty or missing; those alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/`, say so in one line and continue.
+
+**The record.** `record.json` is the one exception to `MAIN`: it lives in the current checkout's `.pre-deploy-tests/record.json` (committed there, so the main checkout never goes dirty), and the plan also writes an untracked backup, `MAIN/.pre-deploy-tests/record.backup.json`. Read the current checkout's `record.json` first, else the backup. In the main checkout itself the two are the same folder.
 
 **Absolute paths in commands.** A relative `.pre-deploy-tests/…` in a shell command or an agent prompt resolves in the current checkout or a lane worktree, not in `MAIN`. Write every such path as `$MAIN/.pre-deploy-tests/…` (an absolute path in agent prompts).
 
@@ -27,7 +29,7 @@ In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside th
 ## 1. Arguments, the plan and resume
 
 - `$ARGUMENTS` may hold `--depth smoke|standard|full` and `--fail-fast`. Ignore anything else and say so.
-- If `.pre-deploy-tests/progress.md` or `.pre-deploy-tests/record.json` is missing, tell the user to run `/pre-deploy-tests:plan` first and stop.
+- If `.pre-deploy-tests/progress.md` is missing, or the record is missing (neither the checkout's `.pre-deploy-tests/record.json` nor `MAIN/.pre-deploy-tests/record.backup.json`), tell the user to run `/pre-deploy-tests:plan` first and stop.
 - Read `.pre-deploy-tests/record.json` (`schema` 1, 2 or 3; `platform_copies`, `target`, `launch`, `profile`, `model_cap`, `needs`, `settings_profiles`, `not_planned`, `sessions`, `last_planned_sha`; a schema 1 record has no `launch.tests` or `launch.db_clone`: treat them as `null`; a record below schema 3 has no `needs`, `settings_profiles` or `not_planned`: treat them as empty), `.pre-deploy-tests/CLAUDE.md` and `progress.md`. Each session file starts with `Model:`, `Effort:`, `Platform copies:` and `Covers:` lines, then an optional `Settings: <profile>` line (a missing line means `default`), and each test item carries `Kind:`, `Tier:`, `Flow test:`, `Needs:` and `Settings:` lines.
 - **Untagged plan:** an item with no `Kind:` or `Tier:` line counts as `ui` and `core`, one with no `Flow test:` line as `no`, one with no `Needs:` line as `none` and one with no `Settings:` line as `default`, so it runs as before. Say once: "This plan was written before items were tagged; a new `/pre-deploy-tests:plan` lets lower depths test less."
 - Sessions to run: every `not_started` and `active` one, in number order. An `active` session was interrupted: delete its `.pre-deploy-tests/bugs/inbox/<NN>-*` folders and run all its work units again. `complete` sessions are never re-run; their inbox folders wait for the merge (step 9). If any session is `blocked`, ask once whether to retry the blocked ones (their reason is in the table).

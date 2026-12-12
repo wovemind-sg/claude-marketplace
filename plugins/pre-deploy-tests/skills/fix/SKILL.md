@@ -8,15 +8,17 @@ argument-hint: "[artifact url]"
 
 Turn every bug the user marked **Fix** on the bug review page into a merged pull request, one bug per PR, in series. You are the orchestrator: subagents reproduce and fix; you choose the order, ship, wait for the merge and keep the page up to date. People decided on the page what to fix, so do not second-guess a choice; ask only where the page leaves a gap (undecided bugs, the model cap).
 
-**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. Find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
+**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below (except `record.json`, see **The record**) means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. If the working tree is not a git repository, stop and say this skill needs git. Otherwise find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
 
 ```
-MAIN=$(c=$(git rev-parse --path-format=absolute --git-common-dir); [ "${c##*/}" = .git ] && dirname "$c" || echo "$c/pre-deploy-tests")
+MAIN=$(git worktree list --porcelain | awk 'NR==1{sub(/^worktree /,""); p=$0} NR==2{print (/^bare/ ? p "/pre-deploy-tests" : p); exit}')
 ```
 
-In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
+`MAIN` is the first `worktree` path of `git worktree list --porcelain` (the main worktree). In a bare-repo layout (that entry is followed by `bare`) there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree; with `--separate-git-dir` or a submodule git reports the git directory, which is also outside every worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
 
-**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` (or is empty or missing; a committed `record.json` alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/` (copy its `record.json` only when `MAIN` has none, since it may be committed), say so in one line and continue.
+**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` or `record.backup.json` (or is empty or missing; those alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/`, say so in one line and continue.
+
+**The record.** `record.json` is the one exception to `MAIN`: it lives in the current checkout's `.pre-deploy-tests/record.json` (committed there, so the main checkout never goes dirty), and the plan also writes an untracked backup, `MAIN/.pre-deploy-tests/record.backup.json`. Read the current checkout's `record.json` first, else the backup. In the main checkout itself the two are the same folder.
 
 **Absolute paths in commands.** A relative `.pre-deploy-tests/…` in a shell command or an agent prompt resolves in the current checkout or a lane worktree, not in `MAIN`. Write every such path as `$MAIN/.pre-deploy-tests/…` (an absolute path in agent prompts).
 

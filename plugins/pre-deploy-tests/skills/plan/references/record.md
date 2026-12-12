@@ -1,6 +1,6 @@
 # record.json
 
-`.pre-deploy-tests/record.json` (in the main checkout, copied into the current checkout before it is committed) is the only committed file of the plugin. The plan skill writes it at the end of every plan; the next plan reads it to test only what changed. The run skill reads the profile, target and launch commands from it.
+`.pre-deploy-tests/record.json` (in the current checkout, where it is committed; an untracked copy, `record.backup.json`, sits in the main checkout's `.pre-deploy-tests/`, and readers use it when the current checkout has no `record.json`) is the only committed file of the plugin. The plan skill writes it at the end of every plan; the next plan reads it to test only what changed. The run skill reads the profile, target and launch commands from it.
 
 ## Schema
 

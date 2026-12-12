@@ -8,17 +8,19 @@ argument-hint: "[--full]"
 
 Write a test plan for the app in the current repository and split it into test sessions that `/pre-deploy-tests:run` executes. This skill plans only: it never runs a test and never changes app code.
 
-Everything the skill writes goes under `.pre-deploy-tests/` in the main checkout (below). Only `.pre-deploy-tests/record.json` is committed; it is what the next plan needs to test only what changed. Everything else (spec, sessions, bugs, captures, worktrees, archive) stays local.
+Everything the skill writes goes under `.pre-deploy-tests/` in the main checkout (below). Only `.pre-deploy-tests/record.json` is committed (in the current checkout, with an untracked backup in the main checkout); it is what the next plan needs to test only what changed. Everything else (spec, sessions, bugs, captures, worktrees, archive) stays local.
 
-**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. Find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
+**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below (except `record.json`, see **The record**) means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. Find `MAIN` once, after the git check in step 1, and use it for every path (and for `<abs>` in agent prompts):
 
 ```
-MAIN=$(c=$(git rev-parse --path-format=absolute --git-common-dir); [ "${c##*/}" = .git ] && dirname "$c" || echo "$c/pre-deploy-tests")
+MAIN=$(git worktree list --porcelain | awk 'NR==1{sub(/^worktree /,""); p=$0} NR==2{print (/^bare/ ? p "/pre-deploy-tests" : p); exit}')
 ```
 
-In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
+`MAIN` is the first `worktree` path of `git worktree list --porcelain` (the main worktree). In a bare-repo layout (that entry is followed by `bare`) there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree; with `--separate-git-dir` or a submodule git reports the git directory, which is also outside every worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
 
-**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` (or is empty or missing; a committed `record.json` alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/` (copy its `record.json` only when `MAIN` has none, since it may be committed), say so in one line and continue.
+**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` or `record.backup.json` (or is empty or missing; those alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/`, say so in one line and continue.
+
+**The record.** `record.json` is the one exception to `MAIN`: it lives in the current checkout's `.pre-deploy-tests/record.json` (committed there, so the main checkout never goes dirty), and the plan also writes an untracked backup, `MAIN/.pre-deploy-tests/record.backup.json`. Read the current checkout's `record.json` first, else the backup. In the main checkout itself the two are the same folder.
 
 **Absolute paths in commands.** A relative `.pre-deploy-tests/…` in a shell command or an agent prompt resolves in the current checkout or a lane worktree, not in `MAIN`. Write every such path as `$MAIN/.pre-deploy-tests/…` (an absolute path in agent prompts).
 
@@ -33,14 +35,14 @@ In a bare-repo layout there is no main checkout, so `MAIN` is a folder inside th
 
 Read `${CLAUDE_SKILL_DIR}/references/record.md` now: it holds the record schema and the incremental selection rules this step and steps 3-9 use.
 
-- No `.pre-deploy-tests/record.json` (if only the current checkout has a committed one, for example merged from another machine, copy it into `MAIN/.pre-deploy-tests/` first), or `--full`: **full plan**.
+- No `.pre-deploy-tests/record.json` (neither in the current checkout nor as `MAIN/.pre-deploy-tests/record.backup.json`), or `--full`: **full plan**.
 - A record exists: **incremental plan** of `git diff <last_planned_sha>..HEAD`, following "Incremental selection" in `record.md`. If that section says to fall back to a full plan (baseline missing from history, most of the change in shared code), say why in one line and do a full plan.
 
 Then, in this order:
 
 1. Incremental only: collect the bugs to re-test ("Bugs to re-test" in `record.md`) before anything moves, because step 2 moves the bug files.
-2. If `.pre-deploy-tests/progress.md` shows a session that is not `complete`, the current run is unfinished: say so and ask whether to archive it anyway; on no, stop. Then, if `.pre-deploy-tests/worktrees/` holds worktrees from an earlier run, remove each with `git worktree remove --force <path>`, then `git worktree prune`.
-3. Move every file and folder in `.pre-deploy-tests/` except `record.json` and `archive/` into `.pre-deploy-tests/archive/<YYYY-MM-DD>/` (add `-2`, `-3` if that folder exists). Old sessions and bugs stay readable there and never mix with the new plan.
+2. If `.pre-deploy-tests/run.json` exists (a run started) and `.pre-deploy-tests/progress.md` shows a session that is not `complete`, the current run is unfinished: say so and ask whether to archive it anyway; on no, stop. Then, if `.pre-deploy-tests/worktrees/` holds worktrees from an earlier run, remove each with `git worktree remove --force <path>`, then `git worktree prune`.
+3. Move every file and folder in `.pre-deploy-tests/` except `record.json`, `record.backup.json` and `archive/` into `.pre-deploy-tests/archive/<YYYY-MM-DD>/` (add `-2`, `-3` if that folder exists). Old sessions and bugs stay readable there and never mix with the new plan.
 
 ## 3. App profile and the questions
 
@@ -179,7 +181,7 @@ Invoke `/plan-tools:split-plan` with no model word and follow it, with these ove
 
 ## 8. Record and commit
 
-Write `.pre-deploy-tests/record.json` by the schema in `record.md`: profile and answers, launch commands (with `tests` and `db_clone` found in the repo, never asked), the needs, settings profiles and not-planned items from step 5b, per-session coverage (and each session's settings profile), `last_planned_sha` (HEAD when this plan was made), `mode` (`full` or `incremental`) and `base_sha`.
+Write the current checkout's `.pre-deploy-tests/record.json` by the schema in `record.md`: profile and answers, launch commands (with `tests` and `db_clone` found in the repo, never asked), the needs, settings profiles and not-planned items from step 5b, per-session coverage (and each session's settings profile), `last_planned_sha` (HEAD when this plan was made), `mode` (`full` or `incremental`) and `base_sha`.
 
 First run in this repo (no `.pre-deploy-tests` lines in `.gitignore`): ask whether to add these lines, so only the record is ever committed:
 
@@ -188,7 +190,7 @@ First run in this repo (no `.pre-deploy-tests` lines in `.gitignore`): ask wheth
 !.pre-deploy-tests/record.json
 ```
 
-When the plan runs in a linked worktree (`git rev-parse --git-dir` differs from `--git-common-dir`), first copy `record.json` to that checkout's `.pre-deploy-tests/record.json`, so the commit lands on the current branch and not on whatever the main checkout has.
+Then copy it to `MAIN/.pre-deploy-tests/record.backup.json` (untracked; the gitignore lines above ignore it), also when the plan runs in the main checkout itself.
 
 Then ask whether to commit the record. On yes, commit the checkout's `.pre-deploy-tests/record.json` (and `.gitignore` if it changed) with the message `chore: record pre-deploy test plan`, and nothing else. On no, leave it uncommitted and say the next plan can only diff from it once it is committed.
 

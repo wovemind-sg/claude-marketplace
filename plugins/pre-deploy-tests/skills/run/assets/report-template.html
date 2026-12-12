@@ -120,6 +120,7 @@ footer{color:var(--dim);font-size:13px}
 </div>
 
 <!-- data-v: "ready" or "not-ready". Reasons: every Blocker/Major count and every blocked session. Ready: one line "All sessions complete; no Blocker or Major bug."
+     Tests left out by the plan or at preflight do not change the verdict; when there are any, add their count to the verdict word, "Ready (23 tests not tested)", and a reason line that points to the "Not tested" section.
      Depth: smoke, standard or full, with what it covers in a few words. -->
 <section class="verdict" data-v="{{not-ready}}" aria-label="Verdict">
 <b>{{Not ready}}</b>
@@ -149,12 +150,13 @@ footer{color:var(--dim);font-size:13px}
 </table></div>
 </section>
 
-<!-- What this depth did not test (stages.md "Not tested at this depth"): one li per line. At full depth with nothing left out: one li "Nothing: full depth tests every item on every copy, size and orientation." -->
+<!-- What was not tested (stages.md "Not tested"): one li per line, covering what the depth skipped and every test the plan did not plan or preflight left out, each with its reason. With nothing left out: one li "Nothing: this run tests every item on every copy, size and orientation." -->
 <section class="blk">
-<h2>Not tested at this depth</h2>
+<h2>Not tested</h2>
 <ul>
 <li>{{Extended items: T-021 Animation on the dashboard, T-030 Load time}}</li>
 <li>{{Cells outside the pairwise set: webkit-tablet, chromium-phone-landscape}}</li>
+<li>{{Not planned: real Apple Pay payment (no lane can do it); Google sign-in tests (left out when planning)}}</li>
 </ul>
 </section>
 

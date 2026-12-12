@@ -21,7 +21,7 @@
       }
     ]
   },
-  "bottom_line": "Run it in your app's repo. Answer a few questions, approve the coverage summary, and get test sessions, each with its own model.",
+  "bottom_line": "Run it in your app's repo. Answer a few questions, approve the summary, get what the tests need ready, and receive test sessions.",
   "sections": [
     {
       "heading": "Run it in the app's repository",
@@ -161,6 +161,72 @@
             "Native shell: safe areas, status bar, keyboard, splash, permissions, background and resume, offline, tablets.",
             "Accessibility and performance."
           ]
+        }
+      ]
+    },
+    {
+      "heading": "Get everything the tests need ready",
+      "short": "Make it ready",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Before it writes the sessions, the plan reads the code of each test for what it needs, so no session ends blocked for a reason known in advance. Repeated tests are dropped, and each need is met, checked or left out."
+        },
+        {
+          "type": "table",
+          "title": "What it finds",
+          "columns": [
+            "Need",
+            "Examples"
+          ],
+          "rows": [
+            [
+              "Outside services",
+              "Bot checks (Turnstile), outgoing email, Google or Apple sign-in, a payments sandbox, other third-party keys"
+            ],
+            [
+              "Other app settings",
+              "Production mode, HTTPS, Redis off, a secret set or unset, a paywall off. Tests that need them run in a lane with those settings."
+            ],
+            [
+              "Tools",
+              "The browsers, simulator or emulator of the platforms you chose"
+            ],
+            [
+              "Cannot be tested",
+              "Real wallet payments, live keys, a failure no setting can cause. Never planned, never asked about."
+            ]
+          ]
+        },
+        {
+          "type": "chain",
+          "nodes": [
+            {
+              "icon": "search",
+              "label": "Look up with tools",
+              "note": "Railway, Google, Cloudflare, Stripe and others, read-only."
+            },
+            {
+              "icon": "question",
+              "label": "Approve each change",
+              "arrow": "if needed",
+              "note": "Every write is shown first: the exact command, what it changes and where."
+            },
+            {
+              "icon": "check-circle",
+              "label": "Check it works",
+              "arrow": "it or you",
+              "outcome": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Per need you choose: **Approve** the changes it lists, **I will do it myself** (it shows the steps and the check), or **Leave its tests out**. A need already ready is not asked about. Secret values are never printed or saved."
+        },
+        {
+          "type": "text",
+          "text": "The summary lists the duplicates removed (kept test, dropped test, why) and the tests not planned, each with its reason. The run shows them as not tested; they do not make the verdict Not ready."
         }
       ]
     },

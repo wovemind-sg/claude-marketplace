@@ -48,9 +48,20 @@ The job descriptions to give `/model-picker:pick-model`, one call per stage:
 | Replay triage | Read each failure of a saved browser test script replayed on another browser or size (the error message and a screenshot), decide whether the app or the script is wrong, and record each real app bug in a fixed Markdown format. |
 | Merge and dedupe | Merge bug findings from many test agents and scripts into numbered bug records: find duplicates across browsers, sizes and sessions, combine their places, captures and counts, and keep the highest severity. |
 
+## Profile lanes
+
+A session whose `Settings:` line names a profile runs on a lane started with the profile's variables. Take the profile's `env` from `settings_profiles` in the record. Start such a lane when a default lane is free and no default-settings unit is waiting:
+
+1. Stop the lane's app (the process this run started, by its task id).
+2. Recreate the lane's database the way the lane was first set up: `db_clone` from `pdt_template`, else `db_setup` and the seed command; in a template project, the steps the worktree's own `CLAUDE.md` gives. The profile's tests must not see data left by default units.
+3. Export each variable of the profile before `start`; an empty value means `unset VAR` instead. Start the app in the background as in step 5 and poll `ready_url`.
+4. Run the profile's units on this lane one after another. When the profile has no unit left, the lane is free again for the next profile. Nothing else in this run needs default settings by then, because profile units start only after the default units have a lane.
+
+A secret a profile needs is named by its environment variable and is already in the run's environment: export it by name, never print it. The gate and the sweep never run on a profile lane.
+
 ## Gate
 
-When there is nothing to run (no `launch.tests` and no generated flow tests), run no gate: record it in timing as skipped, with the reason in `note`, and list it under "Not tested at this depth" on the page.
+When there is nothing to run (no `launch.tests` and no generated flow tests), run no gate: record it in timing as skipped, with the reason in `note`, and list it under "Not tested" on the page.
 
 Run on lane 1, from its worktree (`.pre-deploy-tests/worktrees/shared`, or `lane-1` in a template project). An integration target has no lanes: add `git worktree add --detach .pre-deploy-tests/worktrees/gate <last_planned_sha>` for the gate and use `target.url` as the lane URL.
 
@@ -206,11 +217,12 @@ followed by these steps, pasted into the prompt:
 
 Stages: `setup`, `gate`, `sweep`, `check triage`, `sweep review`, `explore`, `replay`, `replay triage`, `copy test`, `native`, `merge`, `publish`. For the page and the report, a stage's time is its wall-clock span, from its first entry's start to its last entry's end, because its units overlap; the total is the span of all entries.
 
-## Not tested at this depth
+## Not tested
 
 The list on the page and in the report, built in step 2 and completed after the merge:
 
 - `smoke`: the extended items (T-NNN numbers and titles); every cell outside the smoke cells (landscape, tablet and other sizes, Firefox); UI items tested only at the explore cell.
 - `standard`: the cells outside the pairwise set; UI items whose replay was dropped as a script problem or that have "Replay: no <reason>" in results.md, with their cells.
 - `full`: nothing by depth.
+- Every depth, the plan's and preflight's left-outs, each with its reason: the record's `not_planned` entries; the items left out at preflight (the missing copy, tool or need); the items of a settings-profile session on an integration target ("needs other app settings"). Their count goes on the verdict line.
 - Every depth: the gate, when it had nothing to run (skipped, with the reason); items left `blocked`, and sessions that never started (fail fast or a stop after the gate).

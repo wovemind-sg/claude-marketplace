@@ -1,6 +1,6 @@
 # Stages of the run
 
-The details behind `SKILL.md` steps 2 to 10: the depth table, the commands of every scripted stage, and the prompt of every agent. `MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`, `SCRATCH` the scratch folder outside the repository, `<lane url>` the URL of the lane a unit runs on. Before spawning an agent, fill in every `<...>` and absolute path in its prompt, and write `MATRIX` and `${CLAUDE_SKILL_DIR}` out in full (this skill's folder), because the agent cannot resolve them.
+The details behind `SKILL.md` steps 2 to 10: the depth table, the commands of every scripted stage, and the prompt of every agent. `MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`, `SCRATCH` the scratch folder outside the repository, `<lane url>` the URL of the lane a unit runs on. Before spawning an agent, fill in every `<...>` and absolute path in its prompt, and write `MATRIX`, `${CLAUDE_SKILL_DIR}` (this skill's folder) and `<abs>` (`MAIN` from `SKILL.md`) out in full, because the agent cannot resolve them. Every `.pre-deploy-tests/…` path in a command or prompt below is `<abs>/.pre-deploy-tests/…`, never relative to a worktree.
 
 ## Depths
 
@@ -63,7 +63,7 @@ A secret a profile needs is named by its environment variable and is already in 
 
 When there is nothing to run (no `launch.tests` and no generated flow tests), run no gate: record it in timing as skipped, with the reason in `note`, and list it under "Not tested" on the page.
 
-Run on lane 1, from its worktree (`.pre-deploy-tests/worktrees/shared`, or `lane-1` in a template project). An integration target has no lanes: add `git worktree add --detach .pre-deploy-tests/worktrees/gate <last_planned_sha>` for the gate and use `target.url` as the lane URL.
+Run on lane 1, from its worktree (`.pre-deploy-tests/worktrees/shared`, or `lane-1` in a template project). An integration target has no lanes: add `git worktree add --detach "<abs>/.pre-deploy-tests/worktrees/gate" <last_planned_sha>` for the gate and use `target.url` as the lane URL.
 
 1. **Unit tests**, when `launch.tests` is set: run it in the worktree and keep its output in `SCRATCH/gate-unit.log`. A non-zero exit is a failure.
 2. **Flow tests**, when the repo has generated user-flow tests (`grep -rl "# user-flow: UF-" --include=*.py .` finds their folder, usually `tests/user_flows/`):

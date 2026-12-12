@@ -10,12 +10,26 @@ Execute the test sessions in `.pre-deploy-tests/sessions/`, record what breaks, 
 
 The run is fast because the expensive work, a model driving a browser, happens once: code repeats it on the other browsers and sizes (`matrix.py`), and work that needs no judgment never gets a model. Read `${CLAUDE_SKILL_DIR}/references/stages.md` now: it holds the depth table, every stage's commands and the agent prompts this file refers to.
 
-All paths below are relative to the repository root (`git rev-parse --show-toplevel`). Run git commands from there. `MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`. `SCRATCH` is a scratch folder outside the repository (the session's scratchpad, else `mktemp -d`): `matrix.py` output, `axe.min.js` and playwright-cli runs go there, never into the repo root.
+**Where the files live.** Work happens in worktrees and a deleted worktree takes its files with it, so every `.pre-deploy-tests/…` path below (except `record.json`, see **The record**) means `MAIN/.pre-deploy-tests/…`, in the repository's main checkout, whichever checkout you run in. If the working tree is not a git repository, stop and say this skill needs git. Otherwise find `MAIN` once and use it for every path (and for `<abs>` in agent prompts):
+
+```
+MAIN=$(git worktree list --porcelain | awk 'NR==1{sub(/^worktree /,""); p=$0} NR==2{print (/^bare/ ? p "/pre-deploy-tests" : p); exit}')
+```
+
+`MAIN` is the first `worktree` path of `git worktree list --porcelain` (the main worktree). In a bare-repo layout (that entry is followed by `bare`) there is no main checkout, so `MAIN` is a folder inside the bare repo, in no worktree; with `--separate-git-dir` or a submodule git reports the git directory, which is also outside every worktree. Run git commands from the current checkout root (`git rev-parse --show-toplevel`); only the file paths move.
+
+**Old location:** if the current checkout root is not `MAIN`'s checkout, `MAIN/.pre-deploy-tests/` holds nothing but `record.json` or `record.backup.json` (or is empty or missing; those alone must not block this), and the current checkout root has a `.pre-deploy-tests/` with other files, move those files into `MAIN/.pre-deploy-tests/`, say so in one line and continue.
+
+**The record.** `record.json` is the one exception to `MAIN`: it lives in the current checkout's `.pre-deploy-tests/record.json` (committed there, so the main checkout never goes dirty), and the plan also writes an untracked backup, `MAIN/.pre-deploy-tests/record.backup.json`. Read the current checkout's `record.json` first, else the backup. In the main checkout itself the two are the same folder.
+
+**Absolute paths in commands.** A relative `.pre-deploy-tests/…` in a shell command or an agent prompt resolves in the current checkout or a lane worktree, not in `MAIN`. Write every such path as `$MAIN/.pre-deploy-tests/…` (an absolute path in agent prompts).
+
+`MATRIX` is `python3 ${CLAUDE_SKILL_DIR}/scripts/matrix.py`. `SCRATCH` is a scratch folder outside the repository (the session's scratchpad, else `mktemp -d`): `matrix.py` output, `axe.min.js` and playwright-cli runs go there, never into the repo root.
 
 ## 1. Arguments, the plan and resume
 
 - `$ARGUMENTS` may hold `--depth smoke|standard|full` and `--fail-fast`. Ignore anything else and say so.
-- If `.pre-deploy-tests/progress.md` or `.pre-deploy-tests/record.json` is missing, tell the user to run `/pre-deploy-tests:plan` first and stop.
+- If `.pre-deploy-tests/progress.md` is missing, or the record is missing (neither the checkout's `.pre-deploy-tests/record.json` nor `MAIN/.pre-deploy-tests/record.backup.json`), tell the user to run `/pre-deploy-tests:plan` first and stop.
 - Read `.pre-deploy-tests/record.json` (`schema` 1, 2 or 3; `platform_copies`, `target`, `launch`, `profile`, `model_cap`, `needs`, `settings_profiles`, `not_planned`, `sessions`, `last_planned_sha`; a schema 1 record has no `launch.tests` or `launch.db_clone`: treat them as `null`; a record below schema 3 has no `needs`, `settings_profiles` or `not_planned`: treat them as empty), `.pre-deploy-tests/CLAUDE.md` and `progress.md`. Each session file starts with `Model:`, `Effort:`, `Platform copies:` and `Covers:` lines, then an optional `Settings: <profile>` line (a missing line means `default`), and each test item carries `Kind:`, `Tier:`, `Flow test:`, `Needs:` and `Settings:` lines.
 - **Untagged plan:** an item with no `Kind:` or `Tier:` line counts as `ui` and `core`, one with no `Flow test:` line as `no`, one with no `Needs:` line as `none` and one with no `Settings:` line as `default`, so it runs as before. Say once: "This plan was written before items were tagged; a new `/pre-deploy-tests:plan` lets lower depths test less."
 - Sessions to run: every `not_started` and `active` one, in number order. An `active` session was interrupted: delete its `.pre-deploy-tests/bugs/inbox/<NN>-*` folders and run all its work units again. `complete` sessions are never re-run; their inbox folders wait for the merge (step 9). If any session is `blocked`, ask once whether to retry the blocked ones (their reason is in the table).
@@ -81,8 +95,8 @@ A lane is one app and one database that work units run against. More lanes run m
 
 Set up the lanes (local target; time it as the `setup` stage):
 
-- **Template project** (`profile.template` set): one worktree per lane, `git worktree add --detach .pre-deploy-tests/worktrees/lane-<n> <last_planned_sha>`, then `make worktree-env` in it, and start the app the way the worktree's own `CLAUDE.md` says, on the port and database it prints.
-- **Any other project:** one shared worktree and build for every lane: `git worktree add --detach .pre-deploy-tests/worktrees/shared <last_planned_sha>`. Each lane is one app process from it on its own port (`8100 + n`, checked free with `lsof -i :<port>`) and database `pdt_lane<n>`:
+- **Template project** (`profile.template` set): one worktree per lane, `git worktree add --detach "$MAIN/.pre-deploy-tests/worktrees/lane-<n>" <last_planned_sha>`, then `make worktree-env` in it, and start the app the way the worktree's own `CLAUDE.md` says, on the port and database it prints.
+- **Any other project:** one shared worktree and build for every lane: `git worktree add --detach "$MAIN/.pre-deploy-tests/worktrees/shared" <last_planned_sha>`. Each lane is one app process from it on its own port (`8100 + n`, checked free with `lsof -i :<port>`) and database `pdt_lane<n>`:
   - With `launch.db_clone`: set up one template database once, `pdt_template` (run `db_setup` with `{db}` = `pdt_template`, then the test-account seed command if `test_account` names one), and start no app on it. Then make each lane's database with `db_clone` (`{template}` = `pdt_template`, `{db}` = `pdt_lane<n>`). Cloning takes seconds; migrating and seeding takes minutes.
   - Without it: run `db_setup` and the seed command for each lane's database.
   - A `pdt_*` database left from an earlier run makes setup fail: these are this skill's own, so drop it (`dropdb <name>`) and run the step again.
@@ -134,7 +148,7 @@ After every unit has ended (or fail fast or the gate stopped the run), spawn one
 
 ## 10. Publish the bug review page
 
-1. **Clean up**: stop every app this run started (local target), `git worktree remove --force` each `.pre-deploy-tests/worktrees/*` (on an integration target, the gate's worktree), then `git worktree prune`. Databases stay; list their names in the report so the user can drop them.
+1. **Clean up**: stop every app this run started (local target), `git worktree remove --force` each `$MAIN/.pre-deploy-tests/worktrees/*` (on an integration target, the gate's worktree), then `git worktree prune`. Databases stay; list their names in the report so the user can drop them.
 2. **Verdict:** "Not ready" if any bug is Blocker or Major, or any planned session is not `complete`; otherwise "Ready". The depth does not change the rule, and neither do tests left out (the record's `not_planned`, preflight left-outs): they are known in advance, not a failed session. When any were left out, the verdict line carries their count, for example "Ready (23 tests not tested)", and the reasons name where they are listed (the "Not tested" section). Keep the reasons (for example "2 Major; session 04 blocked: android: no emulator"; "stopped early: a Blocker at smoke depth").
 3. **Fill the page.** Load the `artifact-design` skill once before the first publish. Copy `${CLAUDE_SKILL_DIR}/assets/report-template.html` to `index.html` in a scratchpad folder (`PAGE_DIR`) and fill it by the comments in it: `{{PROJECT}}` is the repository name, `data-repo` is `owner/name` (`gh repo view --json nameWithOwner -q .nameWithOwner`), the verdict and its reasons, the depth, the "Not tested" list (the list from step 2, the record's `not_planned` with each reason, the items left out at preflight with the missing tool or need, and items left blocked), the time per stage from `timing.json` with the model each used, the counts, the session table, and one card per bug, by severity then number. Every field of `bug.md` goes on the card; captures and scripts are linked as `BUG-NNN/captures/<file>` and `BUG-NNN/repro.<ext>`. Escape `&`, `<` and `>` in all text taken from a record, and `"` in attribute values.
 4. **Publish** as a private Artifact: `file_path` `PAGE_DIR/index.html`, `icon` `bug`, a one-sentence `description` ("Pre-deploy test run of <repo> at standard depth: Not ready, 1 Blocker, 2 Major, 4 Minor"), `files` mapping each published path `BUG-NNN/captures/<file>` and `BUG-NNN/repro.<ext>` to its file under `.pre-deploy-tests/bugs/`, and exactly these capabilities:

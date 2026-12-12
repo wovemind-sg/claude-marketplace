@@ -25,7 +25,7 @@ claude plugin marketplace add wovemind-sg/claude-marketplace
 
 1. Answer the questions: app type, device sizes, orientations, Firefox, the test target (default branch locally, or an integration environment URL), the highest model.
 2. Read the coverage summary (areas, platforms, sizes, sessions with their models) and say go.
-3. Approve the writes it asks about (a variable, a redirect URI, a key), do the setup steps it cannot do itself, and check the "Not planned" list in the summary. The sessions are in `.pre-deploy-tests/sessions/` and the record is committed.
+3. Approve the writes it asks about (a variable, a redirect URI, a key), do the setup steps it cannot do itself, and check the "Not planned" list in the summary. The sessions are in `.pre-deploy-tests/sessions/` in the main checkout, so deleting a worktree keeps them. The record is committed in the checkout you plan from, with an untracked backup in the main checkout.
 
 ```
 /pre-deploy-tests:run
@@ -59,7 +59,7 @@ None. Test credentials are named by environment variables in `.pre-deploy-tests/
 | Chromium and WebKit are tested; Firefox only when you say you support it. | the Firefox question |
 | Sizes: desktop 1440x900, tablet 820x1180, phone 390x844, small phone 360x640, in every orientation you choose (desktop has no landscape variant). | the device-class and orientation questions |
 | The highest model a session gets is Opus; a pick above it gets Opus with one more effort level. | the highest-model question, asked every run |
-| Only `.pre-deploy-tests/record.json` is committed; everything else in `.pre-deploy-tests/` stays local. | the `.gitignore` question on the first run |
+| Only `.pre-deploy-tests/record.json` is committed; everything else in `.pre-deploy-tests/` stays local, in the repo's main checkout, so deleting a worktree keeps it (the record also has an untracked backup there). | the `.gitignore` question on the first run |
 | A later plan tests only what changed since the last plan; if most of the change is shared code, it plans everything. | `--full` |
 | Fix takes only bugs marked Fix; undecided bugs are skipped unless you say otherwise when asked. | the Fix / Skip switch on the page, or the undecided-bugs question |
 | The highest model a fix gets is Opus; a pick above it gets Opus with one more effort level. | the highest-model question, asked every fix run |

@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Write a pre-deployment test plan for the app in this repo — its logic and its UI on every platform, screen size, orientation and browser it supports — and split it into test sessions with /plan-tools:split-plan, each with a model picked by /model-picker:pick-model. A later run plans only what changed since the last plan. Use whenever the user wants to test the app before a deploy or release, asks "is this safe to deploy", "plan the QA", "what should we test before shipping", "test plan for mobile and tablet", or wants to refresh the test plan after new commits, even if they do not say "plan". Not for running the tests (use /pre-deploy-tests:run).
+description: Write a pre-deployment test plan for the app in this repo — its logic and its UI on every platform, screen size, orientation and browser it supports — and split it into test sessions with /plan-tools:split-plan, each with a model picked by /model-picker:pick-model. It also finds what the tests need (outside services, other app settings, tools), makes it ready with the tools it has, and plans only tests that can run. A later run plans only what changed since the last plan. Use whenever the user wants to test the app before a deploy or release, asks "is this safe to deploy", "plan the QA", "what should we test before shipping", "test plan for mobile and tablet", or wants to refresh the test plan after new commits, even if they do not say "plan". Not for running the tests (use /pre-deploy-tests:run).
 argument-hint: "[--full]"
 ---
 
@@ -79,27 +79,48 @@ Read `${CLAUDE_SKILL_DIR}/references/test-areas.md` now and write `.pre-deploy-t
 4. **Coverage matrix**: one row per area from `test-areas.md` that applies to this app type; one column per platform copy; each cell lists the sizes and orientations tested, or "n/a" with the reason.
 5. **Test items** `T-001`, `T-002`, … numbered across the whole spec. Each item has: what to test, steps, expected result, platform copies, sizes and orientations, and its trace — a `UF-NNN`, a screen or route, or a source file. An item with no trace does not go in. Take the areas from `test-areas.md` and keep only what this app has (no file upload, no file upload tests).
 
-   Tag every item with these lines, so the run can test less at a lower depth without a new plan:
+   **Duplicates.** Before numbering, drop an item that repeats another. It is a duplicate when another item has the same steps and the same expected result on the same screen (one check reached from two areas or flows, for example Cancel on a confirm dialog planned under three different flows), or when a UI item re-checks a logic outcome a logic item already covers. Keep one item and trace it to both sources. In a UI item keep only what depends on layout. The same bug found three times costs three tests and teaches nothing. Count the duplicates dropped, and note for each the item kept, the item dropped and why, for the summary in step 6.
+
+   Tag every item with these lines, so the run can test less at a lower depth without a new plan, and so the run starts each test with what it needs:
 
    ```
    Kind: logic | ui
    Tier: core | extended
    Flow test: yes | no
+   Needs: <need ids> | none
+   Settings: default | <profile name>
    ```
 
-   `Kind` comes from the item's table in `test-areas.md` and `Tier` from its row. A `logic` item lists one platform copy and one size, because its result does not change with the browser or screen: `chromium` at the largest chosen size when the app runs in a browser, else the first native copy at phone size. `Flow test: yes` marks an item whose `UF-NNN` has a generated flow test (step 4); the run skips it when that test passes in the gate.
+   `Kind` comes from the item's table in `test-areas.md` and `Tier` from its row. A `logic` item lists one platform copy and one size, because its result does not change with the browser or screen: `chromium` at the largest chosen size when the app runs in a browser, else the first native copy at phone size. `Flow test: yes` marks an item whose `UF-NNN` has a generated flow test (step 4); the run skips it when that test passes in the gate. Write `Needs: none` and `Settings: default` for now; step 5b fills them in.
 
 An incremental plan's spec holds only the selected items plus the bug re-tests from step 2, each re-test tracing to its `BUG-NNN`.
 
+## 5b. Make it ready
+
+A test that needs something the lane does not have ends the run blocked, and the user then has to read the results, find the cause and unblock it by hand. Find every need now, make it ready, and check it, so the run starts with nothing left to do. Read `${CLAUDE_SKILL_DIR}/references/prerequisites.md` now: it holds the kinds of need, how each is met, the check, and which tool operations are read-only.
+
+1. **Find the needs.** For each item, read the code it touches and list what it needs (a need id from `prerequisites.md` each). Write them into the item's `Needs:` line. Group items that need another app setting into **settings profiles**: a name, and the non-secret variables it sets. An item with a profile gets `Settings: <name>`. An item whose settings cannot go together in one profile is split, or left out.
+2. **Needs no lane can meet** (`no-lane` and `fault` with no switch) go straight to the "Not planned" list with the reason. Do not ask about them, and never ask for a live key.
+3. **Meet each other need yourself, with tools, read-only first.** Use every tool the session has, without waiting to be told which (CLIs, MCP servers and skills: Railway, Google, Cloudflare, Stripe and the like; find them in the skill list and with tool search). Look up what already exists (a test key on the staging service, the registered redirect URIs, a connected sandbox account) and run the need's check. A need whose check passes is ready; ask nothing.
+4. **A need that takes a write or modify operation** (setting a variable, adding a redirect URI, creating a key, a tunnel or a webhook): do not run it. Ask for approval with AskUserQuestion, one question per need, four per call. List every operation the need takes: the exact command or tool call, what it changes and where. Options: "Approve", "I will do it myself", "Leave its tests out". On Approve, run the operations, then the check.
+5. **A need no tool can meet:** show the setup instruction in the shape `prerequisites.md` gives, with "I will set it up" and "Leave its tests out", wait, then run the check. On a failed check show its output and ask again.
+6. **Left out:** the items of a need the user left out (or whose check cannot pass) move to the "Not planned" list in `SPEC.md`, with the need and the reason. A secret value found on the way is never printed or written to a file; name its variable.
+7. **Settings profiles on an integration target** cannot be applied to a shared environment: their items go to "Not planned: needs other app settings".
+
+Write the needs, the settings profiles and the "Not planned" list into `SPEC.md`. An incremental plan re-checks the needs in the record and asks only about new or changed ones.
+
 ## 6. Sessions, models and review
 
-Break the spec into test sessions by split-plan's rules: one goal per session (an area of the app, or a group of flows), about 120k tokens of work, and each session lists its platform copies and the files and flows it covers. Keep the items that drive the same screens together, so one agent learns a screen once.
+Break the spec into test sessions by split-plan's rules: one goal per session (an area of the app, or a group of flows), about 120k tokens of work, and each session lists its platform copies and the files and flows it covers. Keep the items that drive the same screens together, so one agent learns a screen once. A session holds items of one settings profile only, because a lane runs with one set of settings.
 
 For each session, invoke `/model-picker:pick-model` with the session's goal, its test items and its platform copies as the job. Turn the answer into the lowercase family word (haiku, sonnet, opus, fable). Model order: Haiku < Sonnet < Opus < Fable. If the pick is above the cap from question 7, use the cap model with the effort one level higher (low, medium, high, xhigh, max; max stays max), and note "capped from <model>".
 
 Show the coverage summary and wait for the user's go-ahead before writing any session file:
 
 - areas covered and areas left out (with the reason)
+- needs found, each ready or left out; settings profiles and their variables
+- duplicates removed: the count, then one line each (kept item, dropped item, why)
+- "Not planned": the items left out, with the need and the reason
 - platform copies, sizes and orientations
 - one line per session: number, title, model and effort (and "capped from" when capped), platform copies, item count
 - for an incremental plan: the base commit, the changed files that caused each session, and the bugs re-tested
@@ -122,7 +143,9 @@ Invoke `/plan-tools:split-plan` with no model word and follow it, with these ove
   Covers: <T-NNN items>; <UF-NNN flows>; <files or globs>
   ```
 
-  Then: Goal, Sizes and orientations per copy, the test items in full (steps, expected, trace, and the `Kind:`, `Tier:` and `Flow test:` lines of each item, copied from the spec as they are), How to verify (every item reported as pass, fail with a bug, or blocked with the reason), and this block verbatim:
+  When the session's items use a settings profile, add a line right after `Covers:`: `Settings: <profile name>` (a session on default settings has none; the run reads a missing line as `default`).
+
+  Then: Goal, Sizes and orientations per copy, the test items in full (steps, expected, trace, and the `Kind:`, `Tier:`, `Flow test:`, `Needs:` and `Settings:` lines of each item, copied from the spec as they are), How to verify (every item reported as pass, fail with a bug, or blocked with the reason), and this block verbatim:
 
   ```
   ## Test rules
@@ -140,11 +163,11 @@ Invoke `/plan-tools:split-plan` with no model word and follow it, with these ove
   | 01 | <title> | opus | high | not_started |
   ```
 
-- `.pre-deploy-tests/CLAUDE.md` holds the app profile, the target, the launch commands and the platform copies, under 60 lines.
+- `.pre-deploy-tests/CLAUDE.md` holds the app profile, the target, the launch commands, the platform copies, the needs and the settings profiles (names and variables, no secret values), under 60 lines.
 
 ## 8. Record and commit
 
-Write `.pre-deploy-tests/record.json` by the schema in `record.md`: profile and answers, launch commands (with `tests` and `db_clone` found in the repo, never asked), per-session coverage, `last_planned_sha` (HEAD when this plan was made), `mode` (`full` or `incremental`) and `base_sha`.
+Write `.pre-deploy-tests/record.json` by the schema in `record.md`: profile and answers, launch commands (with `tests` and `db_clone` found in the repo, never asked), the needs, settings profiles and not-planned items from step 5b, per-session coverage (and each session's settings profile), `last_planned_sha` (HEAD when this plan was made), `mode` (`full` or `incremental`) and `base_sha`.
 
 First run in this repo (no `.pre-deploy-tests` lines in `.gitignore`): ask whether to add these lines, so only the record is ever committed:
 
@@ -167,4 +190,4 @@ GitHub only takes a status for a commit it has, so an unpushed commit fails. A f
 
 ## 10. Report
 
-End with: full or incremental (and the base commit), the session table (number, title, model, effort, platform copies), what was left out and why, whether the record was committed, the status result, and the next step: `/pre-deploy-tests:run`.
+End with: full or incremental (and the base commit), the session table (number, title, model, effort, platform copies), what was left out and why (areas, duplicates, the "Not planned" items with their needs and which needs the plan made ready), whether the record was committed, the status result, and the next step: `/pre-deploy-tests:run`.

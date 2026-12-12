@@ -6,7 +6,7 @@
 
 ```json
 {
-  "schema": 2,
+  "schema": 3,
   "planned_at": "2026-11-28",
   "mode": "full",
   "last_planned_sha": "<full sha of HEAD when the plan was made>",
@@ -40,6 +40,22 @@
     "tests": "uv run pytest",
     "db_clone": "createdb -T {template} {db}"
   },
+  "needs": [
+    {
+      "id": "bot-check",
+      "what": "Turnstile test keys on the lane",
+      "check": "curl -s localhost:{port}/login | grep -q cf-turnstile",
+      "env": ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"],
+      "items": ["T-004", "T-011"],
+      "status": "ready | left_out"
+    }
+  ],
+  "settings_profiles": [
+    {"name": "paywall-off", "env": {"PAYWALL": "off", "REDIS_URL": ""}}
+  ],
+  "not_planned": [
+    {"items": ["Real Apple Pay payment"], "reason": "no lane can do it"}
+  ],
   "shared_paths": ["static/css/app.css", "templates/base.html", "src/components/**"],
   "sessions": [
     {
@@ -49,6 +65,7 @@
       "effort": "high",
       "capped_from": null,
       "platform_copies": ["chromium", "webkit", "ios"],
+      "settings": "default",
       "items": ["T-001", "T-002"],
       "flows": ["UF-001", "UF-002"],
       "screens": ["/login", "/signup"],
@@ -61,13 +78,16 @@
 Field notes:
 
 - `mode` is `full` or `incremental`; `base_sha` is the `last_planned_sha` an incremental plan diffed from, `null` for a full plan.
-- `schema` is 2. Schema 1 records have no `launch.tests` or `launch.db_clone`; the run reads both versions and treats the missing fields as `null`.
+- `schema` is 3. Schema 1 records have no `launch.tests` or `launch.db_clone`, and schema 1 and 2 records have no `needs`, `settings_profiles`, `not_planned` or `sessions[].settings`; the run reads all versions and treats the missing fields as empty lists and `default`.
 - `launch` holds only `tests` (every other field `null`) for an integration target and for template projects (they use `make worktree-env`). Never store a secret in it: test credentials are named by their environment variables.
 - `launch.tests` is the project's unit test command, found in the repo, never asked: a `test` target in the `Makefile` (`make test`), else the `test` script in `package.json` (`npm test`), else pytest when `pyproject.toml` configures it (`uv run pytest` in a uv project). It must not run the generated flow tests (they are excluded by the `user_flow` marker). `null` when the project has no unit tests: the run's gate then skips unit tests.
 - `launch.db_clone` copies a ready template database into a lane's database, with `{template}` and `{db}` for the names. Set it when `db_setup` uses Postgres (`createdb -T {template} {db}`); otherwise `null`, and the run sets up each lane's database in full with `db_setup`.
+- `needs` is every need the plan found (see `prerequisites.md`): `id`, `what` it is for, the `check` command that proves it is ready (`{port}` for the lane port, `$VAR` for a secret, never its value), the `env` variable names it uses (names only, never values), the `items` that need it, and `status` `ready` or `left_out`. The run runs each ready need's `check` before it starts, so a need that lapsed since the plan shows up before any agent starts.
+- `settings_profiles` lists the named sets of non-secret settings. `env` maps a variable to its value; an empty string means unset. A secret is named by its variable and never given a value here. `sessions[].settings` is the profile a session runs with, `default` when none.
+- `not_planned` lists tests the plan left out: `items` (item titles, or `T-NNN` numbers when the item exists) and the `reason` (the need that was left out, or "no lane can do it"). The run shows them under "Not tested".
 - `shared_paths` lists code that many screens use: global stylesheets, the base layout or template, the design system or shared components, the router, the API client, auth middleware. Record it at planning time; the incremental rules below rely on it.
 - `sessions[].files` are paths or globs of the source each session's items trace to. Be complete: a file missing here is a change the next plan cannot route to a session.
-- An incremental plan writes a full record again: the sessions it planned, plus the earlier record's sessions it did not touch (carried over unchanged), so the next diff still maps to every session.
+- An incremental plan carries `needs`, `settings_profiles` and `not_planned` over, and a need whose signals changed in the diff re-opens its question (step 5b of the skill). It writes a full record again: the sessions it planned, plus the earlier record's sessions it did not touch (carried over unchanged), so the next diff still maps to every session.
 
 ## Incremental selection
 

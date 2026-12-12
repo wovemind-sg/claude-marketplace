@@ -65,7 +65,7 @@ Requires the `plan-tools` and `ntfy` plugins from this marketplace, `gh` authent
 
 ## Fixed policies
 
-- **Location-scoped rules.** A rule that applies because of where a user is (EU/EEA, UK, a US state, Israel, Singapore) is applied only to users in that location, detected from the IP (Cloudflare `CF-IPCountry` or geolocation) and the client timezone. When the location is unknown or the signals disagree, the strictest rules apply.
+- **Location-scoped rules.** A rule that applies because of where a user is (EU/EEA, UK, a US state, Israel, Singapore) is applied to everyone when it adds no friction (a notice, a policy section, a rights flow), and only to users in that location when it adds a screen, step or restriction (cookie consent, age gates, consent prompts), with location detected from the IP (Cloudflare `CF-IPCountry` or geolocation) and the client timezone. When the location is unknown or the signals disagree, the strictest rules apply.
 - **Retention.** Anonymous analytics is kept indefinitely; user data is kept while the account is active and erased on account deletion. The audit checks that the analytics really is anonymous.
 - **Do it, don't ask.** Technical facts and steps that a CLI, skill or MCP tool can reach (Railway backups, the Cloudflare R2 off-platform backup, the first restore test) are checked by `audit` and run by `apply`, never asked. `apply` never deletes or overwrites production data; restore tests go to a throwaway target.
 

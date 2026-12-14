@@ -30,6 +30,12 @@ def bug_key(b):
 
 
 def plan(bugs, max_batch=5, cap=None, resumed=()):
+    if not isinstance(bugs, list) or not all(isinstance(b, dict) and isinstance(b.get("id"), str) for b in bugs):
+        raise ValueError('"bugs" must be a list of objects with a string "id"')
+    for b in bugs:
+        for k in ("files", "after"):
+            if not isinstance(b.get(k) or [], list):
+                raise ValueError(f'{b["id"]}: "{k}" must be a list')
     ids = [b["id"] for b in bugs]
     if len(set(ids)) != len(ids) or set(ids) & set(resumed):
         raise ValueError("duplicate bug id")
@@ -184,6 +190,13 @@ def selftest():
         except ValueError:
             pass
     assert plan([]) == {"batches": [], "waves": [], "widest": 0}
+    # malformed bugs are errors, not tracebacks
+    for bad in ("x", [{"sev": "Major"}], [{"id": "BUG-001", "files": "abc"}], [{"id": "BUG-001", "after": "BUG-002"}]):
+        try:
+            plan(bad)
+            raise AssertionError("expected ValueError")
+        except ValueError:
+            pass
     # a bug that depends on a resumed bug (its open PR runs in the first wave) waits for wave 2
     r = plan([bug(1, ["a"], after=["BUG-007"]), bug(2, ["b"])], resumed=["BUG-007"])
     assert r["waves"] == [[2], [1]] and r["batches"][0]["after"] == [], r
@@ -208,10 +221,14 @@ def main():
         return selftest()
     if not a.input:
         ap.error("give the input JSON file, or - for stdin")
-    data = json.load(sys.stdin if a.input == "-" else open(a.input))
+    if a.max_batch < 1 or (a.cap is not None and a.cap < 1):
+        ap.error("--max-batch and --cap must be at least 1")
     try:
+        data = json.load(sys.stdin if a.input == "-" else open(a.input))
+        if not isinstance(data, dict) or "bugs" not in data:
+            raise ValueError('input must be an object with a "bugs" list')
         print(json.dumps(plan(data["bugs"], a.max_batch, a.cap, data.get("resumed") or []), indent=2))
-    except ValueError as e:
+    except (ValueError, OSError) as e:  # JSONDecodeError is a ValueError
         sys.exit(f"waves.py: {e}")
 
 

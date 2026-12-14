@@ -10,18 +10,18 @@
       },
       {
         "icon": "bug",
-        "label": "One subagent per bug",
-        "arrow": "in series"
+        "label": "Shared files, one PR",
+        "arrow": "five bugs max"
       },
       {
         "icon": "check-circle",
-        "label": "Merged PR per bug",
-        "arrow": "auto-merge",
+        "label": "Merged PRs in waves",
+        "arrow": "side by side",
         "outcome": true
       }
     ]
   },
-  "bottom_line": "Run it after you mark bugs Fix or Skip on the bug review page. Each bug marked Fix becomes its own merged pull request.",
+  "bottom_line": "Run it after marking bugs Fix or Skip. Bugs touching the same files share a pull request, and unrelated ones run side by side.",
   "sections": [
     {
       "heading": "Run it after choosing Fix or Skip on the page",
@@ -53,6 +53,10 @@
               "Opus"
             ],
             [
+              "How many pull requests to fix side by side (asked every run, skipped when only one can run)",
+              "Suggested from the cores and free RAM"
+            ],
+            [
               "How to start the app locally (only after a run on an integration environment, since a fix is proven on a local app)",
               "No default: you give the commands once"
             ]
@@ -61,16 +65,20 @@
       ]
     },
     {
-      "heading": "Each bug becomes one pull request",
-      "short": "Per bug",
+      "heading": "Bugs that touch the same files share one pull request",
+      "short": "Per PR",
       "blocks": [
+        {
+          "type": "text",
+          "text": "First it reads every bug and the code to predict which files each fix changes and which fixes must land before others. Bugs that share a file go in one pull request, up to five; a bug that shares nothing gets its own, so each pull request changes as few files as it can."
+        },
         {
           "type": "chain",
           "nodes": [
             {
               "icon": "search",
               "label": "Reproduce",
-              "note": "From the bug's steps or its reproduction script."
+              "note": "Each bug, from its steps or its reproduction script."
             },
             {
               "icon": "code",
@@ -88,7 +96,11 @@
         },
         {
           "type": "text",
-          "text": "Bugs go by severity, Blocker first, then by number. The next bug starts only after the previous PR merges, so every fix builds on the ones before it."
+          "text": "Pull requests that share no file run side by side in a wave, each with its own copy of the code, app and database. An iOS or Android one counts as two, and only one iOS one runs at a time. A bug that does not reproduce or gets stuck does not hold back the rest of its pull request."
+        },
+        {
+          "type": "text",
+          "text": "Waves go one after another, Blocker first. A fix that needs another one waits for a later wave, so it builds on the merged fix."
         }
       ]
     },
@@ -112,7 +124,7 @@
             {
               "title": "Needs attention",
               "state": "bad",
-              "text": "Checks failed three times, auto-merge is off, or the PR waits on a review. The card says why; the run goes on to the next bug."
+              "text": "Checks failed three times, auto-merge is off, the PR waits on a review, or the bug waits on an unfixed bug. The card says why; the run goes on."
             }
           ]
         },
@@ -125,7 +137,7 @@
   ],
   "next_action": {
     "text": "Mark each bug Fix or Skip on the page, then run `/pre-deploy-tests:fix`.",
-    "detail": "The final report lists each fixed bug with its PR, and the ones not reproduced or needing attention."
+    "detail": "The final report lists the waves and pull requests, each fixed bug with its PR, and the ones not reproduced or needing attention."
   },
   "sources": [
     {

@@ -8,7 +8,8 @@ In:  {"bugs": [{"id": "BUG-001", "sev": "Major", "files": ["a.py"], "after": ["B
 Out: {"batches": [{"n", "bugs", "files", "weight", "after"}], "waves": [[n, ...]], "widest": k}
 
 Batches: bugs that share a predicted file (directly or through another bug) form one group; a bug with no
-file is alone. A group over --max-batch splits by severity then bug number; its chunks never share a wave.
+file is alone. A group over --max-batch splits into PRs of directly related bugs: from the highest severity
+(then lowest number) bug, add the bug sharing a file that adds the fewest new files, up to --max-batch.
 Waves: a batch runs only after every batch it depends on ("after", from the bugs' "after") is in an earlier
 wave; no two batches in a wave share a file; weight 1, 2 with an ios/android bug; at most one ios batch per
 wave; a wave's weights sum to at most --cap (a heavier batch runs alone); highest severity first.
@@ -53,18 +54,31 @@ def plan(bugs, max_batch=5, cap=None):
     groups = {}
     for b in sorted(bugs, key=bug_key):
         groups.setdefault(find(b["id"]), []).append(b)
-    chunks = []  # (group root, [bugs])
-    for root, members in groups.items():
-        for i in range(0, len(members), max_batch):
-            chunks.append((root, members[i:i + max_batch]))
-    chunks.sort(key=lambda c: bug_key(c[1][0]))
+    chunks = []
+    for members in groups.values():
+        left = list(members)  # in priority order
+        while left:
+            # grow from the top bug, adding the bug that shares a file and adds the fewest new files,
+            # so a group linked only through a busy file splits into PRs of directly related bugs
+            chunk = [left.pop(0)]
+            files = set(chunk[0].get("files") or [])
+            while len(chunk) < max_batch:
+                near = [b for b in left if files & set(b.get("files") or [])]
+                if not near:
+                    break
+                pick = min(near, key=lambda b: len(set(b.get("files") or []) - files))
+                left.remove(pick)
+                chunk.append(pick)
+                files |= set(pick.get("files") or [])
+            chunks.append(sorted(chunk, key=bug_key))
+    chunks.sort(key=lambda c: bug_key(c[0]))
     batch_of, batches = {}, []
-    for n, (root, members) in enumerate(chunks, 1):
+    for n, members in enumerate(chunks, 1):
         native = {b.get("native") for b in members} - {None, ""}
         batches.append({"n": n, "bugs": [b["id"] for b in members],
                         "files": sorted({f for b in members for f in b.get("files") or []}),
                         "weight": 2 if native else 1, "after": [],
-                        "_group": root, "_ios": "ios" in native, "_key": bug_key(members[0])})
+                        "_ios": "ios" in native, "_key": bug_key(members[0])})
         for b in members:
             batch_of[b["id"]] = n
     by_n = {x["n"]: x for x in batches}
@@ -77,7 +91,7 @@ def plan(bugs, max_batch=5, cap=None):
         x["after"].sort()
 
     def conflict(a, b):
-        return a["_group"] == b["_group"] or bool(set(a["files"]) & set(b["files"]))
+        return bool(set(a["files"]) & set(b["files"]))
 
     def pack(limit):
         done, waves, left = set(), [], sorted(batches, key=lambda x: x["_key"])
@@ -127,9 +141,12 @@ def selftest():
     r = plan([bug(i, ["x.py"], sev="Minor" if i == 1 else "Major") for i in range(1, 8)])
     assert bugs_of(r) == [["BUG-002", "BUG-003", "BUG-004", "BUG-005", "BUG-006"], ["BUG-007", "BUG-001"]], r
     assert r["waves"] == [[1], [2]]
-    # chunks of one group stay apart even when the chunks themselves share no file
+    # a split group: chunks that share a file run in successive waves, chunks that share none side by side
     r = plan([bug(1, ["a", "b"]), bug(2, ["b", "c"]), bug(3, ["c", "d"])], max_batch=1)
-    assert r["waves"] == [[1], [2], [3]], r
+    assert r["waves"] == [[1, 3], [2]], r
+    # a group linked only through a busy file splits into directly related bugs, not by number alone
+    r = plan([bug(1, ["a", "h"]), bug(2, ["b", "h"]), bug(3, ["a"]), bug(4, ["b"])], max_batch=2)
+    assert bugs_of(r) == [["BUG-001", "BUG-003"], ["BUG-002", "BUG-004"]] and r["waves"] == [[1], [2]], r
     # dependency: later wave, even when unrelated by files
     r = plan([bug(1, ["a.py"], after=["BUG-002"]), bug(2, ["b.py"])])
     assert wave_of(r, "BUG-002") == 0 and wave_of(r, "BUG-001") == 1, r

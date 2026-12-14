@@ -58,7 +58,7 @@ A **batch** is the bugs fixed in one PR: bugs whose fixes touch the same files, 
    For each bug read the Steps, Suspected cause and Fix prompt, then find in the code where the fix goes ("Suspected cause" is often unknown: the code tells you). Record:
    - files: the repository paths (from the repository root) the fix will most likely change, including the test file it would add to or edit. Leave it empty only when you cannot tell; never add a broad shared file just to fill it.
    - after: the other bugs from this list whose fix must land first, because this bug cannot be reproduced or fixed until that one is (for example its screen is unreachable behind the other bug). Sharing a file is not a dependency.
-   - native: "ios" or "android" when the record's Where is that native copy, else null.
+   - native: "ios" when the record's Where includes an iOS copy, else "android" when it includes an Android copy, else null.
    Write <abs MAIN>/.pre-deploy-tests/fix-input.json as {"bugs": [{"id", "sev", "files", "after", "native"}]}, every listed bug exactly once, "sev" as on its record. End with one line: "WROTE <number of bugs>".
    ```
 
@@ -69,7 +69,7 @@ A **batch** is the bugs fixed in one PR: bugs whose fixes touch the same files, 
    - Linux: cores `nproc`; free RAM is the `available` column of `free -b`.
 
    Suggest `max(1, min(widest, floor(cores / 2), floor((free GB - 4) / 4)))`: every batch runs its own app, database and browser or simulator. Ask (AskUserQuestion) every run, the suggestion first, marked (Recommended), showing the cores and free RAM it came from; the user can type another number. When `widest` is 1 nothing can run side by side: use 1 without asking.
-4. **Waves.** Run `waves.py` again with `--cap <wave size>`. No two batches in a wave share a file, a batch runs only after the batches it depends on, a wave holds at most one iOS batch (simulator rotation acts on the front window), and its weights add up to at most the wave size (a batch heavier than that runs alone); a shared-file group bigger than five is split into PRs of up to five that run in successive waves.
+4. **Waves.** Run `waves.py` again with `--cap <wave size>`. No two batches in a wave share a file, a batch runs only after the batches it depends on, a wave holds at most one iOS batch (simulator rotation acts on the front window), and its weights add up to at most the wave size (a batch heavier than that runs alone). A shared-file group bigger than five is split into PRs of up to five bugs that each share files directly; PRs that share a file run in successive waves.
 5. **Save** `$MAIN/.pre-deploy-tests/fix-plan.json`: `{"url", "base", "cap", "batches": [{"n", "bugs", "files", "after", "branch"}], "waves"}`, with resumed batches added to the first wave. The branch is `fix/<lowest bug id in the batch>-<slug>` (`<slug>`: that bug's title in lowercase kebab-case, at most five words). A rerun uses this file to find interrupted batches (step 2.1).
 6. **Print** the plan and start without waiting: one line per wave (`Wave 1:`), then one line per batch under it (`PR 3, fix/BUG-004-...: BUG-004 Major title; BUG-009 Minor title`).
 

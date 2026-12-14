@@ -92,6 +92,7 @@ for f in \
   plugins/help-me-understand/skills/help-me-understand/scripts/build_page.py \
   plugins/model-picker/skills/check-guide/scripts/guide_hash.py \
   plugins/pre-deploy-tests/skills/run/scripts/matrix.py \
+  plugins/pre-deploy-tests/skills/fix/scripts/waves.py \
   site/build.py; do
   python3 "$f" --selftest || break
 done

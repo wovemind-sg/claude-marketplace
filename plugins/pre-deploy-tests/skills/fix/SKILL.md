@@ -54,7 +54,7 @@ A **batch** is the bugs fixed in one PR: bugs whose fixes touch the same files, 
    ```
    You plan the fixes for bugs found by pre-deploy tests. Change no code and run nothing that writes, except the one file below.
 
-   Repository: <abs checkout root>; read the code as it is on origin/<base>. Bugs: BUG-NNN, BUG-MMM, ... Each record is <abs MAIN>/.pre-deploy-tests/bugs/BUG-NNN/bug.md (format: ${CLAUDE_PLUGIN_ROOT}/skills/run/references/bug-record.md).
+   Repository: <abs checkout root>; read the code as it is on origin/<base>. Bugs: BUG-NNN, BUG-MMM, ... Already in an open PR from an earlier run (may appear in "after", never as an entry): <resumed bug ids, or none>. Each record is <abs MAIN>/.pre-deploy-tests/bugs/BUG-NNN/bug.md (format: ${CLAUDE_PLUGIN_ROOT}/skills/run/references/bug-record.md).
    For each bug read the Steps, Suspected cause and Fix prompt, then find in the code where the fix goes ("Suspected cause" is often unknown: the code tells you). Record:
    - files: the repository paths (from the repository root) the fix will most likely change, including the test file it would add to or edit. Leave it empty only when you cannot tell; never add a broad shared file just to fill it.
    - after: the other bugs from this list whose fix must land first, because this bug cannot be reproduced or fixed until that one is (for example its screen is unreachable behind the other bug). Sharing a file is not a dependency.
@@ -62,15 +62,15 @@ A **batch** is the bugs fixed in one PR: bugs whose fixes touch the same files, 
    Write <abs MAIN>/.pre-deploy-tests/fix-input.json as {"bugs": [{"id", "sev", "files", "after", "native"}]}, every listed bug exactly once, "sev" as on its record. End with one line: "WROTE <number of bugs>".
    ```
 
-   If the file is missing or does not list every bug, give every missing bug `"files": [], "after": []` (it becomes its own batch) and say so in one line.
-2. **Group.** Run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/fix/scripts/waves.py" "$MAIN/.pre-deploy-tests/fix-input.json"`. It prints the batches, the waves without a size limit, and `widest`, the heaviest wave (each batch counts one, two when it has an ios or android bug). An error naming a dependency cycle or an unknown bug: remove those `after` entries from the file, say so in one line, and run it again.
+   Add `"resumed": [<resumed bug ids>]` to the file. If the file is missing or does not list every bug, give every missing bug `"files": [], "after": []` (it becomes its own batch) and say so in one line.
+2. **Group.** Run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/fix/scripts/waves.py" "$MAIN/.pre-deploy-tests/fix-input.json"`. A batch that depends on a resumed bug goes no earlier than wave 2, after the resumed PRs (the first wave can then be empty of planned batches). It prints the batches, the waves without a size limit, and `widest`, the heaviest wave (each batch counts one, two when it has an ios or android bug). An error naming a dependency cycle or an unknown bug: remove those `after` entries from the file, say so in one line, and run it again.
 3. **Wave size.** Read the machine:
    - macOS: cores `sysctl -n hw.ncpu`; free RAM from `vm_stat`: (pages free + inactive + speculative) x the page size in its first line.
    - Linux: cores `nproc`; free RAM is the `available` column of `free -b`.
 
    Suggest `max(1, min(widest, floor(cores / 2), floor((free GB - 4) / 4)))`: every batch runs its own app, database and browser or simulator. Ask (AskUserQuestion) every run, the suggestion first, marked (Recommended), showing the cores and free RAM it came from; the user can type another number. When `widest` is 1 nothing can run side by side: use 1 without asking.
 4. **Waves.** Run `waves.py` again with `--cap <wave size>`. No two batches in a wave share a file, a batch runs only after the batches it depends on, a wave holds at most one iOS batch (simulator rotation acts on the front window), and its weights add up to at most the wave size (a batch heavier than that runs alone). A shared-file group bigger than five is split into PRs of up to five bugs that each share files directly; PRs that share a file run in successive waves.
-5. **Save** `$MAIN/.pre-deploy-tests/fix-plan.json`: `{"url", "base", "cap", "batches": [{"n", "bugs", "files", "after", "branch"}], "waves"}`, with resumed batches added to the first wave. The branch is `fix/<lowest bug id in the batch>-<slug>` (`<slug>`: that bug's title in lowercase kebab-case, at most five words). A rerun uses this file to find interrupted batches (step 2.1).
+5. **Save** `$MAIN/.pre-deploy-tests/fix-plan.json`: `{"url", "base", "cap", "batches": [{"n", "bugs", "files", "after", "branch"}], "waves"}`, with resumed batches added to the first wave (a resumed batch only merges and watches its PR, runs no app, and does not count toward the wave size). The branch is `fix/<lowest bug id in the batch>-<slug>` (`<slug>`: that bug's title in lowercase kebab-case, at most five words). A rerun uses this file to find interrupted batches (step 2.1).
 6. **Print** the plan and start without waiting: one line per wave (`Wave 1:`), then one line per batch under it (`PR 3, fix/BUG-004-...: BUG-004 Major title; BUG-009 Minor title`).
 
 ## Standing permissions and overrides

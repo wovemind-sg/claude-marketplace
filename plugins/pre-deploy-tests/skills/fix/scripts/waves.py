@@ -4,7 +4,9 @@
   waves.py IN.json [--max-batch 5] [--cap N]     (IN.json "-" reads stdin; prints JSON)
   waves.py --selftest
 
-In:  {"bugs": [{"id": "BUG-001", "sev": "Major", "files": ["a.py"], "after": ["BUG-002"], "native": "ios"|"android"|null}]}
+In:  {"bugs": [{"id": "BUG-001", "sev": "Major", "files": ["a.py"], "after": ["BUG-002"], "native": "ios"|"android"|null}],
+      "resumed": ["BUG-007"]}   (optional: bugs in an open PR from an earlier run, which runs in the first wave;
+      a batch whose "after" names one waits for wave 2 or later)
 Out: {"batches": [{"n", "bugs", "files", "weight", "after"}], "waves": [[n, ...]], "widest": k}
 
 Batches: bugs that share a predicted file (directly or through another bug) form one group; a bug with no
@@ -27,11 +29,11 @@ def bug_key(b):
     return (SEV.get(str(b.get("sev", "")).lower(), len(SEV)), int(num.group()) if num else 0, b["id"])
 
 
-def plan(bugs, max_batch=5, cap=None):
+def plan(bugs, max_batch=5, cap=None, resumed=()):
     ids = [b["id"] for b in bugs]
-    if len(set(ids)) != len(ids):
+    if len(set(ids)) != len(ids) or set(ids) & set(resumed):
         raise ValueError("duplicate bug id")
-    known = set(ids)
+    known = set(ids) | set(resumed)
     for b in bugs:
         for d in b.get("after") or []:
             if d not in known:
@@ -84,6 +86,9 @@ def plan(bugs, max_batch=5, cap=None):
     by_n = {x["n"]: x for x in batches}
     for b in bugs:
         for d in b.get("after") or []:
+            if d in resumed:
+                by_n[batch_of[b["id"]]]["_wait"] = True
+                continue
             src, dst = batch_of[b["id"]], batch_of[d]
             if src != dst and dst not in by_n[src]["after"]:
                 by_n[src]["after"].append(dst)
@@ -96,7 +101,10 @@ def plan(bugs, max_batch=5, cap=None):
     def pack(limit):
         done, waves, left = set(), [], sorted(batches, key=lambda x: x["_key"])
         while left:
-            ready = [x for x in left if all(d in done for d in x["after"])]
+            ready = [x for x in left if all(d in done for d in x["after"]) and not (x.get("_wait") and not waves)]
+            if not ready and not waves and any(x.get("_wait") for x in left):
+                waves.append([])  # the first wave holds only the resumed batches
+                continue
             if not ready:
                 stuck = sorted(i for x in left for i in x["bugs"])
                 raise ValueError("dependency cycle among " + ", ".join(stuck))
@@ -176,6 +184,16 @@ def selftest():
         except ValueError:
             pass
     assert plan([]) == {"batches": [], "waves": [], "widest": 0}
+    # a bug that depends on a resumed bug (its open PR runs in the first wave) waits for wave 2
+    r = plan([bug(1, ["a"], after=["BUG-007"]), bug(2, ["b"])], resumed=["BUG-007"])
+    assert r["waves"] == [[2], [1]] and r["batches"][0]["after"] == [], r
+    r = plan([bug(1, ["a"], after=["BUG-007"])], resumed=["BUG-007"])
+    assert r["waves"] == [[], [1]], r
+    try:
+        plan([bug(7)], resumed=["BUG-007"])
+        raise AssertionError("expected ValueError")
+    except ValueError:
+        pass
     print("waves.py selftest ok")
 
 
@@ -192,7 +210,7 @@ def main():
         ap.error("give the input JSON file, or - for stdin")
     data = json.load(sys.stdin if a.input == "-" else open(a.input))
     try:
-        print(json.dumps(plan(data["bugs"], a.max_batch, a.cap), indent=2))
+        print(json.dumps(plan(data["bugs"], a.max_batch, a.cap, data.get("resumed") or []), indent=2))
     except ValueError as e:
         sys.exit(f"waves.py: {e}")
 

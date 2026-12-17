@@ -10,11 +10,12 @@
   "bottom_line": "Answer its questions once at the start. Then, unattended, it reviews, security-checks and tests your branch, fixes or files leftovers, and opens the PR.",
   "sections": [
     {"heading": "Run it on the current branch, with optional context and flags", "short": "Run it", "blocks": [
-      {"type": "code", "code": "/plan-tools:finalize-pr [optional extra context for the review/PR, e.g. target branch] [--label <name>] [--model <name>]", "caption": "Every part is optional. It works on the current branch."},
+      {"type": "code", "code": "/plan-tools:finalize-pr [optional extra context for the review/PR, e.g. target branch] [--label <name>] [--model <name|auto>] [--max-model <name>]", "caption": "Every part is optional. It works on the current branch."},
       {"type": "table", "title": "What you can pass", "columns": ["Part", "Default", "What it does"], "rows": [
         ["Extra context", "Optional", "Passed to the code review and the PR, for example the target branch. A review level word (`low`, `medium`, `high`, `xhigh`, `max`) sets the review level. The word \"security\" forces the security review."],
         ["`--label <name>`", "`ai`", "The label on any follow-up issues it opens."],
-        ["`--model <name>`", "`sonnet`", "The model every helper runs on."]
+        ["`--model <name>`", "`sonnet`", "The model every helper runs on. `auto` lets `/model-picker:pick-model` choose a model and effort for each helper."],
+        ["`--max-model <name>`", "No cap", "With `--model auto`, the highest model it may pick. A higher pick runs on the cap model with effort one level up."]
       ]},
       {"type": "chain", "title": "Where it fits in a typical plan workflow", "nodes": [
         {"icon": "file", "label": "`split-plan`"},

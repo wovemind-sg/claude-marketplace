@@ -9,7 +9,7 @@ claude plugin marketplace add wovemind-sg/claude-marketplace
 /plugin install plan-tools@wovemind
 ```
 
-Installing plan-tools also installs the plugins it depends on: `ntfy`, `fastapi-template`, `htmx-vs-alpine` and `model-picker` (used by the Auto implementer model).
+Installing plan-tools also installs the plugins it depends on: `ntfy`, `fastapi-template`, `htmx-vs-alpine` and `model-picker` (used by the Auto implementer and finalize models).
 
 ## Requirements
 
@@ -37,7 +37,7 @@ These are the team conventions the skills assume. Each one can be changed with t
 |---|---|---|
 | Deferred work goes into GitHub issues labeled `ai` | `write-issue`, `impl-issue`, `impl-issue-lite`, `drain-issues`, `finalize-pr`, `convert-residual` | `--label <name>` |
 | Plan work happens on a branch named `plan/<feature-name>` | `plan-split-implment`, `plan-implement-complete` | `--branch <name>` |
-| Sub-agents run on the `sonnet` model | `impl-issue`, `impl-issue-lite`, `drain-issues` (model word in the arguments, e.g. `opus`); `finalize-pr` (`--model <name>`); `create-webapp`, `create-app`, `plan-split-implment` and `plan-implement-complete` ask you up front (answer `Auto` to let `/model-picker:pick-model` choose per session, optionally capped); `split-plan` shapes sessions for a model word (`haiku`, `sonnet`, `opus`, `fable`) | see each skill |
+| Sub-agents run on the `sonnet` model | `impl-issue`, `impl-issue-lite`, `drain-issues` (model word in the arguments, e.g. `opus`); `finalize-pr` (`--model <name\|auto>`, `--max-model <name>`); `create-webapp`, `create-app`, `plan-split-implment` and `plan-implement-complete` ask you up front (answer `Auto` to let `/model-picker:pick-model` choose per session, optionally capped); `split-plan` shapes sessions for a model word (`haiku`, `sonnet`, `opus`, `fable`) | see each skill |
 | A finished PR gets a `finalize-pr` commit status, and a UI audit gets a `ui-audit` status | `finalize-pr`, `monitor-pr` | fixed; a branch rule can require `finalize-pr` |
 | A PR whose designer review still fails gets the label `ui-risky` | `finalize-pr` | only runs when `designer_ui_review` is on |
 | New web apps use FastAPI + Jinja2 + HTMX + Alpine.js, deployed to Railway, with OpenRouter `anthropic/claude-haiku-5.5` | `create-webapp` | `--host generic`, `--ai-model <model id>` |
@@ -214,7 +214,7 @@ Run `/plan-tools:hook-finalize-pr [description]` to create or edit that file int
 Usage:
 
 ```
-/plan-tools:finalize-pr [optional extra context] [--label <name>] [--model <name>]   # defaults: label ai, model sonnet
+/plan-tools:finalize-pr [optional extra context] [--label <name>] [--model <name|auto>] [--max-model <name>]   # defaults: label ai, model sonnet
 ```
 
 ### `/plan-tools:drain-issues`
@@ -231,7 +231,7 @@ Auto-commits, auto-pushes, and auto-merges without per-step confirmation by desi
 
 ### `/plan-tools:plan-implement-complete`
 
-Ships the current plan end to end. Asks up front for the implementer model (Sonnet, Opus, Haiku or Auto, with an optional cap on Auto) and the finalize model (default Sonnet), advance permission for commits/push/PR, and whether to auto-merge. Implements via `plan-split-implment` for `.planning/` split plans (or one subagent for a single plan file); related problems found along the way are fixed in-plan — adding sessions if needed — never filed as issues, and pre-existing issues are left alone. Then runs `finalize-pr` once (single test-plan pass, residual items fixed instead of filed), opens the PR, and if auto-merge was chosen enables it and runs `monitor-pr` until merged.
+Ships the current plan end to end. Asks up front for the implementer model (Sonnet, Opus, Haiku or Auto, with an optional cap on Auto) and the finalize model (Sonnet, Opus, Haiku or Auto, which picks per `finalize-pr` subagent; one cap question covers both Autos), advance permission for commits/push/PR, and whether to auto-merge. Implements via `plan-split-implment` for `.planning/` split plans (or one subagent for a single plan file); related problems found along the way are fixed in-plan — adding sessions if needed — never filed as issues, and pre-existing issues are left alone. Then runs `finalize-pr` once (single test-plan pass, residual items fixed instead of filed), opens the PR, and if auto-merge was chosen enables it and runs `monitor-pr` until merged.
 
 Usage:
 

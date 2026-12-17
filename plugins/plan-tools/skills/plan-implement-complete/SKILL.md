@@ -17,8 +17,8 @@ Ship the current plan end to end: implement → finalize → PR → (optionally)
 
 The run is long and unattended, so collect every decision now in **one** `AskUserQuestion` call (4-question maximum), then don't interrupt the user again except for real blockers:
 
-1. **Implementer model** — model for implementation subagents. Options: Sonnet (Recommended), Opus, Haiku, Auto (pick-model chooses per session). If a split plan's `progress.md` has a `Target model:` line, list that model first as (Recommended); if it is not among the options (Fable), it replaces Haiku as the first option. When Auto is chosen, ask "Highest model auto may pick?" (No cap, Opus, Sonnet) in a short follow-up question right after (the main call is already at the 4-question maximum), unless a cap is already stated in the arguments or conversation. Model order: Haiku < Sonnet < Opus < Fable; no cap means Fable is allowed.
-2. **Finalize model** — model for `finalize-pr`'s review and test-plan subagents. Options: Sonnet (Recommended), Opus, Haiku.
+1. **Implementer model** — model for implementation subagents. Options: Sonnet (Recommended), Opus, Haiku, Auto (pick-model chooses per session). If a split plan's `progress.md` has a `Target model:` line, list that model first as (Recommended); if it is not among the options (Fable), it replaces Haiku as the first option. When Auto is chosen here or for the finalize model, ask "Highest model auto may pick?" (No cap, Opus, Sonnet) once, in a short follow-up question right after (the main call is already at the 4-question maximum), unless a cap is already stated in the arguments or conversation. One cap covers both models. Model order: Haiku < Sonnet < Opus < Fable; no cap means Fable is allowed.
+2. **Finalize model** — model for `finalize-pr`'s subagents. Options: Sonnet (Recommended), Opus, Haiku, Auto (pick-model chooses per finalize subagent).
 3. **Git & merge** — "Do you give permission in advance for the commits, the push and opening the PR, and should the PR auto-merge once checks pass?" Options (label → what it sets): `Yes, auto-merge (Recommended)` → git permission = Yes, auto-merge = Yes; `Yes, stop at open PR` → git permission = Yes, auto-merge = No; `No, stop before pushing` → git permission = No, auto-merge = No. Keep each label short and put the explanation in the option description.
 4. **UI audit** — only when the `ui-audit` plugin is installed (`/ui-audit:capture` is in the skill list); ask it in the same call. "If the implementation changes UI, run the UI audit?" Options: Yes, config defaults (Recommended), No.
 
@@ -28,7 +28,7 @@ If git permission is **No**, still implement and commit locally (commits stay on
 
 Make sure you're on a feature branch first; if on `main`/`master`, create one (`plan/<feature-name>`).
 With `--branch <name>`, use that name instead, and pass `--branch <name>` to `/plan-tools:plan-split-implment`.
-Auto: the implementer model applies to implementation only, not finalize-pr. Pass `--model auto --max-model <cap>` (`fable` for No cap, so it asks no cap question; or `--model <name>`) to `/plan-tools:plan-split-implment` so it asks no model question.
+Pass `--model auto --max-model <cap>` (`fable` for No cap, so it asks no cap question; or `--model <name>`) to `/plan-tools:plan-split-implment` so it asks no model question.
 
 Every implementing subagent gets the chosen model and this instruction block verbatim in its prompt — it is what keeps the plan self-contained:
 
@@ -43,10 +43,10 @@ If implementation stops in a broken state, stop and report — don't push a half
 
 Invoke `/plan-tools:finalize-pr` and follow it, with these overrides (tell its subagents too):
 
-- Use the chosen finalize model for its subagents.
+- Pass `--model <name>` for the chosen finalize model, or `--model auto --max-model <cap>` (`fable` for No cap) for Auto, so it picks per subagent and asks no cap question.
 - Name the plan file (for a split plan, the `SPEC.md` that `plan-split-implment` archived), so its step 5 carries the plan's Assumed decisions into the PR body.
 - **Run the test plan once.** Don't offer to re-run it, e.g. in a headed browser — one pass, fix what it finds, move on.
-- **No follow-up issues.** Its residual-work step would file issues; instead hand each unresolved item that relates to this plan to a subagent (implementer model) with the instruction block above, commit the fixes, and only then open the PR. Unrelated items go into the PR body under "Notes", not into issues.
+- **No follow-up issues.** Its residual-work step would file issues; instead hand each unresolved item that relates to this plan to a subagent (implementer model; on Auto, pick per item with `/model-picker:pick-model`, apply the same cap rule as the single-plan case, and spawn with the picked `model` and `effort`) with the instruction block above, commit the fixes, and only then open the PR. Unrelated items go into the PR body under "Notes", not into issues.
 - Its push/PR confirmation and UI-audit question are already answered by step 2 — pass both answers (git permission, UI audit yes/no with config defaults) so its step 0b asks nothing. Always state the git permission explicitly, Yes or No; on No, finalize-pr stops after its step 4 and does not push or open the PR.
 
 ## 5. Merge (if auto-merge = Yes and git permission = Yes)

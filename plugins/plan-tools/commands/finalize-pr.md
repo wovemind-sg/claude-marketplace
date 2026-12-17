@@ -1,11 +1,11 @@
 ---
 description: Ask every question up front, then run code review with fixes, a security review when the diff is security-relevant, a test plan, residual work and the PR, unattended
-argument-hint: [optional extra context for the review/PR, e.g. target branch] [--label <name>] [--model <name>]
+argument-hint: [optional extra context for the review/PR, e.g. target branch] [--label <name>] [--model <name|auto>] [--max-model <name>]
 ---
 
 Finalize the current branch's work into a PR-ready state, then open the PR.
 
-Flags: remove `--label <name>` and `--model <name>` from `$ARGUMENTS` before anything below reads them. `--model <name>` replaces `sonnet` in every `model: sonnet` below (default `sonnet`). `--label <name>` is the label meant wherever this file says `ai` (default `ai`); pass it on to `/plan-tools:write-issue` in step 4.
+Flags: remove `--label <name>`, `--model <name>` and `--max-model <name>` from `$ARGUMENTS` before anything below reads them. `--model <name>` replaces `sonnet` in every `model: sonnet` below (default `sonnet`). `--model auto`: before each such spawn, invoke `/model-picker:pick-model` with that agent's prompt as the job. If it is unavailable, stop before the first spawn and tell the user; do not fall back to another model. pick-model names models like "Opus 5.5"; use the lowercase family word (haiku, sonnet, opus, fable) as the Agent `model` value. The cap is `--max-model <name>` (default none, so fable is allowed; model order: haiku < sonnet < opus < fable). If the pick is above the cap, use the cap model with the effort one level higher (low, medium, high, xhigh, max; max stays max). Spawn the agent with that `model` and `effort`, and print one line first: `Step <N>: <model> <effort>[, capped from <model>]`. Include these lines in the final report. `--label <name>` is the label meant wherever this file says `ai` (default `ai`); pass it on to `/plan-tools:write-issue` in step 4.
 
 Steps:
 

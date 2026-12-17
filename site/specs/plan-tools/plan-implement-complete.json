@@ -199,7 +199,7 @@
             ],
             [
               "Finalize model: which model runs finalize-pr's review and test-plan helpers",
-              "Sonnet (Recommended), Opus, Haiku"
+              "Sonnet (Recommended), Opus, Haiku, Auto"
             ],
             [
               "Git and merge: \"Do you give permission in advance for the commits, the push and opening the PR, and should the PR auto-merge once checks pass?\"",
@@ -239,7 +239,7 @@
         },
         {
           "type": "text",
-          "text": "Auto lets `/model-picker:pick-model` choose a model and effort for each session just before it starts, for building only, not finalize-pr. It adds a follow-up question, \"Highest model auto may pick?\" (No cap, Opus, Sonnet). A higher pick runs on the cap model with effort one level up."
+          "text": "Auto lets `/model-picker:pick-model` choose a model and effort for each session just before it starts, and for each finalize-pr helper if you choose Auto for the finalize model. It adds one follow-up question for both, \"Highest model auto may pick?\" (No cap, Opus, Sonnet). A higher pick runs on the cap model with effort one level up."
         },
         {
           "type": "text",
@@ -293,7 +293,7 @@
             {
               "title": "Your finalize model",
               "state": "done",
-              "text": "finalize-pr's helpers use the finalize model you chose."
+              "text": "finalize-pr's helpers use the finalize model you chose, or the model and effort Auto picked for each."
             },
             {
               "title": "One test-plan pass",

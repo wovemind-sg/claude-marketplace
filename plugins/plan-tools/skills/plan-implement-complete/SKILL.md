@@ -46,7 +46,7 @@ Invoke `/plan-tools:finalize-pr` and follow it, with these overrides (tell its s
 - Pass `--model <name>` for the chosen finalize model, or `--model auto --max-model <cap>` (`fable` for No cap) for Auto, so it picks per subagent and asks no cap question.
 - Name the plan file (for a split plan, the `SPEC.md` that `plan-split-implment` archived), so its step 5 carries the plan's Assumed decisions into the PR body.
 - **Run the test plan once.** Don't offer to re-run it, e.g. in a headed browser — one pass, fix what it finds, move on.
-- **No follow-up issues.** Its residual-work step would file issues; instead hand each unresolved item that relates to this plan to a subagent (implementer model; on Auto, pick per item with `/model-picker:pick-model` and the same cap) with the instruction block above, commit the fixes, and only then open the PR. Unrelated items go into the PR body under "Notes", not into issues.
+- **No follow-up issues.** Its residual-work step would file issues; instead hand each unresolved item that relates to this plan to a subagent (implementer model; on Auto, pick per item with `/model-picker:pick-model`, apply the same cap rule as the single-plan case, and spawn with the picked `model` and `effort`) with the instruction block above, commit the fixes, and only then open the PR. Unrelated items go into the PR body under "Notes", not into issues.
 - Its push/PR confirmation and UI-audit question are already answered by step 2 — pass both answers (git permission, UI audit yes/no with config defaults) so its step 0b asks nothing. Always state the git permission explicitly, Yes or No; on No, finalize-pr stops after its step 4 and does not push or open the PR.
 
 ## 5. Merge (if auto-merge = Yes and git permission = Yes)

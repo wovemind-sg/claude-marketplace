@@ -198,7 +198,7 @@
               "Sonnet (Recommended), Opus, Haiku, Auto"
             ],
             [
-              "Finalize model: which model runs finalize-pr's review and test-plan helpers",
+              "Finalize model: which model runs finalize-pr's subagents",
               "Sonnet (Recommended), Opus, Haiku, Auto"
             ],
             [

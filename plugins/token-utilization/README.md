@@ -46,7 +46,7 @@ The prompt is not sent, with the reason shown, when:
 In **wrap-up** mode:
 
 - **Main agent working, no subagents**: its turn is interrupted and a wrap-up prompt follows. The prompt tells the agent to finish a small remainder or stop and leave the work easy to continue, and to end with handoff notes.
-- **Subagents running**: nobody is interrupted. Each running subagent gets the wrap-up message inside its run and reports what is done and what is left. The main agent reads its wrap-up message with the result of its next tool call. If it makes no further tool call, it never sees the message, and its ordinary final answer is saved as the handoff. When a subagent the mod messaged reports back after the stop, that report goes through without the restart question.
+- **Subagents running**: nobody is interrupted. Each running subagent gets the wrap-up message inside its run and reports what is done, what is in progress, what is left, what failed and what it assumed or did not test. The main agent reads its wrap-up message with the result of its next tool call. If it makes no further tool call, it never sees the message, and its ordinary final answer is saved as the handoff. When a subagent the mod messaged reports back after the stop, that report goes through without the restart question.
 - **Main agent idle**: running background subagents get the wrap-up message, and the session is marked stopped. With none running, nothing is sent.
 - **Hard ceiling**: usage is cut off 5 points above the limit, at most 100%. If usage reaches the ceiling during the wrap-up, the main turn is cancelled and every running subagent is stopped.
 

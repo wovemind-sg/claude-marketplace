@@ -50,9 +50,10 @@ Don't re-ask things already answered there. Otherwise create it from the phase l
 
 Run `bash <launch-video-setup skill dir>/scripts/check.sh app` (the setup skill is a
 sibling of `launch-video-app`; if it isn't installed, check `ffmpeg`, `python3 -c "import
-PIL"`, `adb` and `maestro` yourself — the ElevenLabs key isn't needed here). If anything
-is MISSING, stop and give the user one action: run `/launch-video:launch-video-setup`. Don't continue
-until the check passes.
+PIL"`, `adb` and `maestro` yourself — the ElevenLabs key isn't needed here). A
+missing ElevenLabs key does not stop the run, even though the check then exits 1. If anything
+else is MISSING, stop and give the user one action: run `/launch-video:launch-video-setup`. Don't
+continue until nothing else is missing.
 
 ## Phase 1 — Plan the beats
 

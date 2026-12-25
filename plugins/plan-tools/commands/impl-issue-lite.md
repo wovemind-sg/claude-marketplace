@@ -29,5 +29,5 @@ Labels: if `$ARGUMENTS` contains `--label <name>`, remove it from `$ARGUMENTS` b
    - Include `Closes #<number>` as a trailer in the commit message — this is what binds the eventual PR to the issue so merging it auto-closes the issue.
    - Push the branch and open a PR (`gh pr create`) with a title and body summarizing the change, carrying the `Closes #<number>` line into the PR body. The parent already confirmed push/PR permission.
    - Stop and report back without pushing or opening a PR if any verification step fails, or if the triviality check fails.
-   - Report back: a summary of what changed, the issue number closed, and the PR link.
+   - Report back: every change you made, the issue number closed, the PR link, and anything important that failed, that you assumed, or that you did not run, read or test. State as fact only what your tool results show. Leave out routine steps.
 6. Relay the subagent's summary to the user as-is — do not add extra commentary or next steps it didn't report.

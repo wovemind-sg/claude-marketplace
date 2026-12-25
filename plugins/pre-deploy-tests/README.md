@@ -58,11 +58,11 @@ None. Test credentials are named by environment variables in `.pre-deploy-tests/
 |---|---|
 | Chromium and WebKit are tested; Firefox only when you say you support it. | the Firefox question |
 | Sizes: desktop 1440x900, tablet 820x1180, phone 390x844, small phone 360x640, in every orientation you choose (desktop has no landscape variant). | the device-class and orientation questions |
-| The highest model a session gets is Opus; a pick above it gets Opus with one more effort level. | the highest-model question, asked every run |
+| The highest model a session gets is Opus; a pick above it gets Opus with one more effort level, at most xhigh. | the highest-model question, asked every run |
 | Only `.pre-deploy-tests/record.json` is committed; everything else in `.pre-deploy-tests/` stays local, in the repo's main checkout, so deleting a worktree keeps it (the record also has an untracked backup there). | the `.gitignore` question on the first run |
 | A later plan tests only what changed since the last plan; if most of the change is shared code, it plans everything. | `--full` |
 | Fix takes only bugs marked Fix; undecided bugs are skipped unless you say otherwise when asked. | the Fix / Skip switch on the page, or the undecided-bugs question |
-| The highest model a fix gets is Opus; a pick above it gets Opus with one more effort level. | the highest-model question, asked every fix run |
+| The highest model a fix gets is Opus; a pick above it gets Opus with one more effort level, at most xhigh. | the highest-model question, asked every fix run |
 | Bugs whose fixes touch the same files share one PR, up to five; each PR is squash auto-merged; PRs that share no file run side by side, up to the wave size suggested from the cores and free RAM (an iOS or Android batch counts two, one iOS batch at a time); the next wave starts only after the current one ends. | the wave-size question, asked every fix run |
 | A run tests at standard depth: every item once in Chromium, then scripts on a pairwise set of browsers and sizes (every size-and-orientation combination and every browser at least once). | the depth question, or `--depth smoke` / `--depth full` |
 | A test that needs an outside service or another app setting is planned only once the need is ready or checked; a test no lane can do (real wallet payments, live keys) is never planned. | the "Make it ready" questions in the plan |

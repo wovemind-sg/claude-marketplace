@@ -35,9 +35,9 @@ For each incomplete session, use the Task tool to spawn one subagent on the chos
 3. Update the project's root CLAUDE.md with what changed this session (conventions, stack, structure introduced/changed). If it doesn't exist yet (new project), create it from scratch.
 4. Commit the work (including the CLAUDE.md update).
 5. Update `.planning/progress.md` (mark its session complete, next session active).
-6. Exit.
+6. End with a report: "List every change you made and anything important that failed, that you assumed, or that you did not run, read or test. State as fact only what your tool results show. Leave out routine steps."
 
-**Auto only:** before each session, invoke `/model-picker:pick-model` with that session file's text as the job. If it is unavailable, stop before the first session and tell the user; do not fall back to another model. pick-model names models like "Opus 5.5"; use the lowercase family word (haiku, sonnet, opus, fable) as the Agent `model` value. If the pick is above the cap, use the cap model with the effort one level higher (low, medium, high, xhigh, max; max stays max). Spawn the subagent with that `model` and `effort`, and print one line first: `Session NN: <model> <effort>[, capped from <model>]`. Include these lines in the final report.
+**Auto only:** before each session, invoke `/model-picker:pick-model` with that session file's text as the job. If it is unavailable, stop before the first session and tell the user; do not fall back to another model. pick-model answers with a family name; use it in lowercase (haiku, sonnet, opus, fable) as the Agent `model` value. If the pick is above the cap, use the cap model with the effort one level higher, up to xhigh (low, medium, high, xhigh); a max pick becomes xhigh. Spawn the subagent with that `model` and `effort`, and print one line first: `Session NN: <model> <effort>[, capped from <model>]`. Include these lines in the final report.
 
 If a subagent ends its run with a question for the user instead of finishing (its session's implementation rules tell it to, rather than guess), ask the user with AskUserQuestion in plain English, then send the answer to that same subagent with SendMessage so it continues with its context intact.
 
@@ -48,9 +48,8 @@ Do not start the next subagent until the previous one has finished AND `.plannin
 Polish the root CLAUDE.md, now that every session has appended to it piecemeal:
 
 1. If the `claude-md-management` plugin is installed (`/claude-md-management:claude-md-improver` is in the skill list), run `/claude-md-management:claude-md-improver` on it; otherwise skip this step and say so in the report.
-2. If the `caveman` plugin is installed (`/caveman:caveman-compress` is in the skill list), run `/caveman:caveman-compress claude.md` on it; otherwise skip this step and say so in the report.
-3. Commit the result.
-4. If `user-flows.md` exists at the project root, invoke `/user-flows:update-user-flows` to sync it with everything implemented across all sessions, then commit the result. Skip this step if the file doesn't exist.
+2. Commit the result.
+3. If `user-flows.md` exists at the project root, invoke `/user-flows:update-user-flows` to sync it with everything implemented across all sessions, then commit the result. Skip this step if the file doesn't exist.
 
 Archive the plan files into a feature-named subdirectory so the plan location stays clean for the next plan:
 

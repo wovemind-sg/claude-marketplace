@@ -7,7 +7,7 @@
     {"icon": "check-circle", "label": "PR merged", "arrow": "checks pass"},
     {"icon": "mail", "label": "None left, notification sent", "arrow": "repeat until empty", "outcome": true}
   ]},
-  "bottom_line": "It works through every open GitHub issue labeled `ai` one by one, merging a PR for each, until none remain, then sends a push notification.",
+  "bottom_line": "It works through your open GitHub issues labeled `ai` one by one, merging a PR for each, until none remain, then sends a push notification.",
   "sections": [
     {"heading": "It commits, pushes and merges on its own, so agree first", "short": "Read this first", "blocks": [
       {"type": "cards", "cards": [
@@ -19,7 +19,7 @@
       {"type": "cards", "cards": [
         {"title": "git and GitHub CLI", "state": "done", "text": "Install `git` and `gh`, signed in with `gh auth login`, with push access to the repository. Every issue, PR and status command goes through `gh`."},
         {"title": "ntfy server set", "state": "done", "text": "The `ntfy` plugin installs with plan-tools; its `ntfy:ntfy` skill sends the push notifications. Set its `server` setting first; see the ntfy README."},
-        {"title": "Issues to work on", "state": "done", "text": "Open GitHub issues labeled `ai` (or your `--label` name). `/plan-tools:write-issue` creates these."}
+        {"title": "Issues to work on", "state": "done", "text": "Open GitHub issues labeled `ai` (or your `--label` name) that you opened. `/plan-tools:write-issue` creates these."}
       ]},
       {"type": "text", "text": "Installing plan-tools installs `ntfy` together with its other dependencies, `fastapi-template` and `htmx-vs-alpine`."}
     ]},
@@ -35,7 +35,7 @@
     ]},
     {"heading": "Each issue goes through one full cycle, then the loop repeats", "short": "One cycle", "blocks": [
       {"type": "stepper", "steps": [
-        {"title": "Checks for work", "text": "It looks for an open issue with the label. If there is none, it sends \"No issues left — no open ai-labeled issues\" with title \"drain-issues\" and priority 4, and stops."},
+        {"title": "Checks for work", "text": "It looks for an open issue with the label that you opened. If there is none, it sends \"No issues left — no open ai-labeled issues\" with title \"drain-issues\" and priority 4, and stops."},
         {"title": "Implements the oldest issue", "text": "A fresh helper, on the chosen model and with a clean context, runs in the background. It follows `impl-issue`: a branch off the main branch, the fix, and a commit with a `Closes #<number>` line."},
         {"title": "Reviews and tests", "text": "It follows `finalize-pr` on the change: code review with fixes (`code-review --fix`), a test plan written and run, and leftover items recorded as new issues with `write-issue`."},
         {"title": "Opens the PR", "text": "It pushes the branch and opens a PR with the `Closes #<number>` line, so the issue closes on merge. New follow-up issues are listed under a \"Follow-ups\" section."},
@@ -47,7 +47,8 @@
         "The PR URL.",
         "The issue number it closed.",
         "The final status: merged, stopped for a decision, or stuck.",
-        "Any follow-up issues it opened."
+        "Any follow-up issues it opened.",
+        "Every change it made, and anything that failed, that it assumed or that it did not test."
       ]}
     ]},
     {"heading": "You get a push notification whenever the loop stops", "short": "When it stops", "blocks": [

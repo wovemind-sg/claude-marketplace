@@ -48,7 +48,7 @@
     {"heading": "Wrap-up notes are saved to .claude/handoffs", "short": "The handoff file", "blocks": [
       {"type": "stepper", "steps": [
         {"title": "The limit is reached", "text": "One transcript line marks the moment and gives the handoff path."},
-        {"title": "The agent wraps up", "text": "It finishes a small remainder or stops, and ends with handoff notes: what is done, what is in progress, what is left, and the next step."},
+        {"title": "The agent wraps up", "text": "It finishes a small remainder or stops, and ends with handoff notes: what is done, what is in progress, what is left, what failed, what it assumed or did not test, and the next step."},
         {"title": "The notes are saved", "text": "The mod saves the main agent's final wrap-up message as `.claude/handoffs/HANDOFF-<first 8 characters of the session id>.md` under the project root."},
         {"title": "You resume later", "text": "Ask the agent to read that file first."}
       ]},

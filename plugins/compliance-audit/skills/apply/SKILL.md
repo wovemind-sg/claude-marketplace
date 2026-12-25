@@ -107,7 +107,7 @@ Invoke `plan-tools:split-plan` on `.planning/SPEC.md`. Do not wait for the user 
 ### 3.3 Implement — `--implementer` subagents
 
 - **Split:** invoke `plan-tools:plan-split-implment`, telling it to use `model: <implementer>` for each session subagent and that the branch already exists. If its blocker check returns a checklist that needs the user's own credentials or console access, that is **Stuck**.
-- **Single session:** spawn one Agent (`model: <implementer>`) with the plan: implement it exactly, run the relevant tests, commit, and report what it did and anything unresolved.
+- **Single session:** spawn one Agent (`model: <implementer>`) with the plan: implement it exactly, run the relevant tests, commit, and report what it did and anything unresolved, plus this instruction: *"In your report, list every change you made and anything important that failed, that you assumed, or that you did not run, read or test. State as fact only what your tool results show. Leave out routine steps."*
 
 ### 3.4 Absorb discovered work
 
@@ -139,8 +139,8 @@ bash ${CLAUDE_PLUGIN_ROOT}/skills/apply/scripts/wait_pr.sh <pr> 60 6
 | Exit | Meaning | Action |
 |---|---|---|
 | 0 | merged | go to 3.8 |
-| 10 | `BEHIND` or `DIRTY` — other collaborators moved `<base>` | `git fetch origin <base> && git merge origin/<base>`; on conflicts spawn an implementer subagent to resolve them keeping both sides' intent; push; rerun the poller. Expect this several times per PR. |
-| 30 | a check failed | read the failing job log (`gh run view --log-failed`), spawn an implementer subagent to fix, push, rerun the poller. Third failure on the same check → **Stuck**. |
+| 10 | `BEHIND` or `DIRTY` — other collaborators moved `<base>` | `git fetch origin <base> && git merge origin/<base>`; on conflicts spawn an implementer subagent to resolve them keeping both sides' intent and report how each was resolved, anything dropped and what was not tested; push; rerun the poller. Expect this several times per PR. |
+| 30 | a check failed | read the failing job log (`gh run view --log-failed`), spawn an implementer subagent to fix and to report every change, assumption and anything not tested; push, rerun the poller. Third failure on the same check → **Stuck**. |
 | 20 | closed without merging | **Stuck** |
 | 40 | still open after 6 h (usually a required review) | **Stuck**; wait |
 

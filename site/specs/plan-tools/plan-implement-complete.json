@@ -239,7 +239,7 @@
         },
         {
           "type": "text",
-          "text": "Auto lets `/model-picker:pick-model` choose a model and effort for each session just before it starts, and for each finalize-pr helper if you choose Auto for the finalize model. It adds one follow-up question for both, \"Highest model auto may pick?\" (No cap, Opus, Sonnet). A higher pick runs on the cap model with effort one level up."
+          "text": "Auto lets `/model-picker:pick-model` choose a model and effort for each session just before it starts, and for each finalize-pr helper if you choose Auto for the finalize model. It adds one follow-up question for both, \"Highest model auto may pick?\" (No cap, Opus, Sonnet). A higher pick runs on the cap model with effort one level up, at most xhigh."
         },
         {
           "type": "text",
@@ -374,6 +374,11 @@
             {
               "title": "What finalize-pr fixed",
               "state": "info"
+            },
+            {
+              "title": "Open points",
+              "state": "info",
+              "text": "Anything important that failed, was assumed or was not tested."
             },
             {
               "title": "Unrelated notes",

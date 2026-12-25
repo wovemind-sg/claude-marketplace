@@ -6,7 +6,7 @@
     "nodes": [
       {
         "icon": "file",
-        "label": "Fetch the live guide"
+        "label": "Fetch the live pages"
       },
       {
         "icon": "flag",
@@ -21,7 +21,7 @@
       }
     ]
   },
-  "bottom_line": "Find out whether Anthropic's model guide still matches the stored copy. Unchanged answers instantly. A change reports only differences in meaning.",
+  "bottom_line": "Find out whether the stored model guide is still current and whether a newer model is out. A change reports only differences in meaning.",
   "sections": [
     {
       "heading": "Run it with no arguments",
@@ -34,7 +34,7 @@
         },
         {
           "type": "text",
-          "text": "It needs network access to claude.dev and Python 3."
+          "text": "It needs network access to claude.dev and platform.claude.com, and Python 3."
         },
         {
           "type": "before_after",
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "heading": "Three outcomes are possible",
+      "heading": "Five outcomes are possible",
       "short": "Outcomes",
       "blocks": [
         {
@@ -65,12 +65,12 @@
           "rows": [
             [
               "Guide unchanged",
-              "The page text hashes to the stored value.",
+              "The text of the pages hashes to the stored value, and the stored guide names every current model.",
               "Nothing."
             ],
             [
               "No meaningful change",
-              "The page changed in wording or layout only.",
+              "A page changed in wording or layout only.",
               "The new hash and today's date."
             ],
             [
@@ -79,8 +79,13 @@
               "Nothing. You decide what to update."
             ],
             [
+              "Guide is behind",
+              "A newer model is out than the ones the stored guide names. The new models are listed. Update the plugin to get a newer guide.",
+              "Nothing."
+            ],
+            [
               "Could not fetch",
-              "No network or the page layout broke the check.",
+              "No network or a page layout broke the check.",
               "Nothing."
             ]
           ]
@@ -95,12 +100,12 @@
           "type": "stepper",
           "steps": [
             {
-              "title": "Fetches the page",
-              "text": "It reduces the page to its visible text and takes a sha256 hash."
+              "title": "Fetches the pages",
+              "text": "It fetches the model guide article, the model selection page and the models overview, joins their text and takes one sha256 hash."
             },
             {
               "title": "Compares with the stored hash",
-              "text": "The hash is kept next to the stored guide copy. Equal means unchanged and it stops."
+              "text": "The hash is kept next to the stored guide copy. Equal means unchanged and it stops, unless the overview names a model that the stored guide does not."
             },
             {
               "title": "Compares meaning if different",

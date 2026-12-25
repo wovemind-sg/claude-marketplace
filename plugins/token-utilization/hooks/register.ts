@@ -125,14 +125,14 @@ function mainText(label: string, interrupted: boolean, subagents: boolean, path:
     '',
     `Do not start new work.${subagents ? ' Subagents received the same instruction; collect what they report.' : ''}`,
     `${WRAP_MARK}: what is done, what is in progress, what is left,`,
-    `and the exact next step. That message is saved to ${path}; to resume later, read that file first. Usage is cut off at ${cutoff}%.`,
+    `what failed, what you assumed or did not test, and the exact next step. That message is saved to ${path}; to resume later, read that file first. Usage is cut off at ${cutoff}%.`,
   ].join('\n')
 }
 
 const subText = (label: string, cutoff: number) =>
   `${cap(label)}, the limit set for this task. Wrap up now: if only a little work is ` +
-  'left, finish it. Otherwise stop here and report what is done, what is in progress and what is ' +
-  `left. Do not start new work. Usage is cut off at ${cutoff}%.`
+  'left, finish it. Otherwise stop here and report what is done, what is in progress, what is left, ' +
+  `what failed and what you assumed or did not test. Do not start new work. Usage is cut off at ${cutoff}%.`
 
 // Saves the tripped state and returns the effect that acts on it.
 async function trip($: $, s: State, limit: Limit, readings: Reading[]): Promise<Effect> {

@@ -330,7 +330,7 @@ test('T10: wrap-up with running subagents: each is messaged, the main loop reads
   expect(w.messages.map(m => m.to)).toEqual(['a1', 'a2']) // the engine spells { agentId } as the id
   expect(w.messages[0]!.text).toBe(
     'Session usage reached 90%, the limit set for this task. Wrap up now: if only a little work is left, finish it. ' +
-      'Otherwise stop here and report what is done, what is in progress and what is left. Do not start new work. Usage is cut off at 95%.',
+      'Otherwise stop here and report what is done, what is in progress, what is left, what failed and what you assumed or did not test. Do not start new work. Usage is cut off at 95%.',
   )
 
   // A subagent's tool call does not take the main text; the main loop's next one does, once.

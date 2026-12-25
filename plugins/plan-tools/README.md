@@ -146,7 +146,7 @@ The skill only plans — it does not implement anything. It ends by showing a on
 
 Executes a session-split plan (as produced by `split-plan`). Reads `sessions/` and `progress.md`, then spawns one subagent per incomplete session, sequentially. Each subagent reads its session file, does the work, commits, updates `progress.md`, and exits. The orchestrator only delegates and monitors — it does not implement anything itself. If a subagent hits a decision its plan does not answer and the plan's question level would ask, it ends its run with the question; the orchestrator asks you and sends the answer back to that subagent.
 
-It asks which model implements: Sonnet, Opus, Haiku or Auto (a `Target model:` recorded by `split-plan` is listed first as Recommended). Auto runs `/model-picker:pick-model` before each session and runs the session on its pick; a follow-up question sets the highest model Auto may pick, and a pick above the cap runs on the cap model with effort one level higher. Each pick is printed as `Session NN: <model> <effort>`.
+It asks which model implements: Sonnet, Opus, Haiku or Auto (a `Target model:` recorded by `split-plan` is listed first as Recommended). Auto runs `/model-picker:pick-model` before each session and runs the session on its pick; a follow-up question sets the highest model Auto may pick, and a pick above the cap runs on the cap model with effort one level higher, at most xhigh. Each pick is printed as `Session NN: <model> <effort>`.
 
 Usage:
 
@@ -219,7 +219,7 @@ Usage:
 
 ### `/plan-tools:drain-issues`
 
-Drains open `ai`-labeled GitHub issues to zero. Loops: spawns one subagent per issue to run a full branch → implement → `code-review --fix` → test → PR (closing the issue) → merge cycle, watches it for a dead-agent safety net, resets local `<main branch>` after each merge, and repeats. Uses the `ntfy:ntfy` skill (ntfy plugin) to notify on completion, blockers needing a decision, or a stuck/dead cycle.
+Drains the open `ai`-labeled GitHub issues you opened to zero. Loops: spawns one subagent per issue to run a full branch → implement → `code-review --fix` → test → PR (closing the issue) → merge cycle, watches it for a dead-agent safety net, resets local `<main branch>` after each merge, and repeats. Uses the `ntfy:ntfy` skill (ntfy plugin) to notify on completion, blockers needing a decision, or a stuck/dead cycle.
 
 Usage:
 

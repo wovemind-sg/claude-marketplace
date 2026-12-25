@@ -384,6 +384,7 @@
             "The granularity used.",
             "The path of the file.",
             "Whether CLAUDE.md was created or updated.",
+            "Any area it did not read and anything it inferred.",
             "It does not paste the whole file back into the conversation."
           ]
         }

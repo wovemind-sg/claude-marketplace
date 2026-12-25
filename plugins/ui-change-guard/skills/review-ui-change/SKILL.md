@@ -131,7 +131,7 @@ Platform: <web | native (RN/SwiftUI/Compose/Flutter) | hybrid>  ·  Test diffs: 
 - <removed item> — no consumer found in <where you looked>
 ```
 
-Write for the designer: name the page or screen and the element the way a user would ("the Save button on the profile screen"), then the file and line. Every Blocker needs evidence — the grep hit, the test output line, the measurement — not a hunch. Keep "Checked and fine" short but present: it is what lets the engineer trust that a SAFE verdict was earned rather than assumed. If the diff is empty or touches no UI files, say so in one line and stop.
+Write for the designer: name the page or screen and the element the way a user would ("the Save button on the profile screen"), then the file and line. Every Blocker needs evidence — the grep hit, the removed assertion, the measurement — not a hunch. Keep "Checked and fine" short but present: it is what lets the engineer trust that a SAFE verdict was earned rather than assumed. If the diff is empty or touches no UI files, say so in one line and stop.
 
 ## Step 7 — Hand off to the engineer
 

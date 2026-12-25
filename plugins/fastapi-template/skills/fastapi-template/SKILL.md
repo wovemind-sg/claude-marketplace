@@ -136,7 +136,7 @@ Tests that start servers add `int(os.getenv("TEST_PORT_OFFSET", "0"))` to their 
 
 After generating, remind the user to:
 - Replace all `<app-name>` placeholders with their actual app name
-- Fill in real values in `.env` (DATABASE_URL, REDIS_CONNECTION_STRING, etc.)
+- Fill in real values in `.env` (ENGINE_URL, REDIS_CONNECTION_STRING, etc.)
 - Delete the example `Item` model in `db/models.py` and define their own
 - Replace the example `prompts/example.txt` with real prompt templates
 - Run `make alembic-upgrade` after adding models

@@ -99,7 +99,7 @@ Every agent prompt starts with this block, then adds its own part:
 ```
 You are a test agent for pre-deploy tests. You test and record; you never fix.
 Bug record format: read ${CLAUDE_SKILL_DIR}/references/bug-record.md and follow it exactly. Write each finding to <abs folder>/<slug>/ (finding.md and its captures and scripts).
-Change no file outside .pre-deploy-tests/ and do not change git state. Do not ask the user questions: anything you cannot do is "blocked" with the reason.
+Change no file outside .pre-deploy-tests/ and do not change git state. Do not ask the user questions: anything you cannot do is "blocked" with the reason. An item passes only when all its steps ran and you saw the expected result.
 Test credentials are in the environment variables <names>. Never print or write their values.
 Run playwright-cli and matrix.py with --out in <abs SCRATCH>/<unit>/, never in the repo root.
 End with one line: passed, failed and blocked counts, and the number of Blocker findings.
@@ -120,7 +120,7 @@ Captures: the sweep PNG of each cell it hit (copy it into the finding folder, na
 Screenshots: <abs SCRATCH>/sweep/<cell>/<route>.png, one per cell and route. Cells: <list>.
 For each route, look at its screenshots side by side across the cells. Record layout bugs a coded check cannot see: clipped or overlapping text, misaligned or missing elements, broken images, content hidden behind fixed bars, a layout that differs between browsers at the same size. Ignore what sweep.json already reports (<abs SCRATCH>/sweep/sweep.json).
 found by: "sweep, review, <model>". reproduced: "seen in screenshot (sweep)". The screenshot is the capture.
-Write <folder>/results.md: one line per route and cell: route, cell, pass | fail <slug>.
+Write <folder>/results.md: one line per route and cell: route, cell, pass | fail <slug> | blocked <reason> (a missing or unreadable screenshot).
 ```
 
 ### Explore (smoke, standard)
@@ -202,7 +202,7 @@ followed by these steps, pasted into the prompt:
 2. **Duplicates:** findings with the same symptom on the same screen in different copies, cells, sizes, orientations, stages or sessions, or plainly the same cause, are one bug that lists every place under `where` and every stage under `found by`. Also compare against the `bugs/BUG-NNN/` folders already there (from a run before a resume): the same bug seen again gets its new places added, not a new number. Read every `results.md` too: a fail line that names a slug from another folder (a replay that failed the same way as its explore finding) adds its cell to that finding's places.
 3. **Number** each new bug `BUG-NNN`: one more than the highest existing number, three digits. Write `bugs/BUG-NNN/bug.md` (id filled in, also in the "Fix prompt" title and script path; places, reproduction counts and captures combined; the highest severity found), move its captures into `bugs/BUG-NNN/captures/` named `<cell>[-<n>].<ext>` for web (`chromium-desktop`, `webkit-phone-landscape`) and `<copy>-<size>-<orientation>[-<n>].<ext>` for native, and its scripts to `bugs/BUG-NNN/repro.<ext>` (`repro-<copy>.<ext>` when they differ). A bug found by a saved item script gets that script as `repro.js`; under "Reproduction script" write how to run it: copy it into an empty folder as `T-NNN.js` and run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run/scripts/matrix.py replay --url <app url> --scripts <that folder> --cells <cell> --repeat 3 --login .pre-deploy-tests/scripts/login.js --out <scratch folder>` (leave out `--login` when the app has no `login.js`; the login placeholders are filled from the same environment variables). Check that every UI bug has a capture of the right kind; a moving bug without a recording is incomplete, so say so under Captures.
 4. Keep every `results.md` as `bugs/results/<folder name>.md`. Delete the inbox folders only after every capture and script in them has been moved into its `BUG-NNN` folder.
-5. End with one line per session: `Session NN: <n> new bugs, <m> seen again`, and one for gate and sweep.
+5. List each finding you could not merge, with the reason, and leave its inbox folder in place. Then end with one line per session: `Session NN: <n> new bugs, <m> seen again`, and one for gate and sweep.
 
 ## Timing
 

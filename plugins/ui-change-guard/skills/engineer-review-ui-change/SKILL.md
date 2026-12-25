@@ -49,7 +49,7 @@ For each task, launch a subagent with the `Agent` tool and `model: "sonnet"`. La
 - **Non-trivial task** (more than one file, or a behavior change): first launch a plan subagent (`subagent_type: "Plan"`, `model: "sonnet"`), show its plan to the engineer, get their approval, then launch the implementation subagent with the approved plan.
 - **Trivial task:** launch the implementation subagent directly.
 
-Each subagent prompt must contain: the task, the engineer's decision and its reason, the files involved, and these instructions: "If a decision the engineer has not made would change the result, stop and return it as a question; otherwise follow the existing code's patterns. Do not commit." Tell a plan subagent it is read-only: no edits, no commits.
+Each subagent prompt must contain: the task, the engineer's decision and its reason, the files involved, and these instructions: "If a decision the engineer has not made would change the result, stop and return it as a question; otherwise follow the existing code's patterns. Do not commit. In your report, list every change you made and anything important that failed, that you assumed, or that you did not run, read or test. State as fact only what your tool results show. Leave out routine steps." Tell a plan subagent it is read-only: no edits, no commits.
 
 Subagents cannot talk to the engineer. When one returns open questions, ask the engineer (one question per `AskUserQuestion` call), then load `SendMessage` (a deferred tool: `ToolSearch` with `select:SendMessage`) and resume the same agent with it and the answers. Do not start a fresh agent for it.
 

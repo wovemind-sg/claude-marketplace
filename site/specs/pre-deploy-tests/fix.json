@@ -114,7 +114,7 @@
             {
               "title": "Fixed",
               "state": "good",
-              "text": "The card shows the PR link and the \"after\" capture next to the \"before\" one."
+              "text": "The card shows the PR link and the \"after\" capture next to the \"before\" one, and names anything that was not verified."
             },
             {
               "title": "Could not reproduce",

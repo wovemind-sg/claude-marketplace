@@ -14,7 +14,8 @@ After adding anything to PATH, the user has to open a new terminal — that is a
 
 - macOS: needs Homebrew. If `brew` is missing, that is its own single step first:
   run `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-  — it prompts for the user's Mac password (**USER**). Then `brew install ffmpeg`.
+  — it prompts for the user's Mac password (**USER**). Then `brew tap homebrew-ffmpeg/ffmpeg && brew install homebrew-ffmpeg/ffmpeg/ffmpeg`
+  (not the plain `ffmpeg` formula, which can't burn in captions; see below).
 - Ubuntu/Debian/WSL: `sudo apt-get update && sudo apt-get install -y ffmpeg` (password prompt = **USER**)
 - Fedora: `sudo dnf install -y ffmpeg-free`
 - Verify: `ffmpeg -version | head -1`

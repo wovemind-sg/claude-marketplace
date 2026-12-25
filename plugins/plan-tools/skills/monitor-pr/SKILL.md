@@ -47,7 +47,7 @@ Merge, don't rebase: a merge keeps the pushed history intact, so no force-push a
 
 1. `git fetch origin <base> && git merge origin/<base>` (on the PR branch).
 2. No conflicts → run the project's fast checks (lint/typecheck/unit tests, whatever CI runs that is cheap locally) so you don't push a merge that is semantically broken, then `git push`.
-3. Conflicts → resolve them so **both sides' intent survives**. Read each conflicting hunk with the commits that produced it on each side (`git log origin/<base> -- <file>`, the PR's own diff) — a resolution that silently drops the base branch's change is the worst outcome here, because it reverts someone else's merged work under a "merge" commit nobody reviews closely. For big or multi-file conflicts, delegate to a subagent with that same instruction. If a conflict needs a product decision (both sides changed the same behavior in incompatible ways), `git merge --abort` and go **Stuck** — describe both sides.
+3. Conflicts → resolve them so **both sides' intent survives**. Read each conflicting hunk with the commits that produced it on each side (`git log origin/<base> -- <file>`, the PR's own diff) — a resolution that silently drops the base branch's change is the worst outcome here, because it reverts someone else's merged work under a "merge" commit nobody reviews closely. For big or multi-file conflicts, delegate to a subagent with that same instruction, and have it report how it resolved each conflict, whatever it dropped from either side, and what it did not test. If a conflict needs a product decision (both sides changed the same behavior in incompatible ways), `git merge --abort` and go **Stuck** — describe both sides.
 4. Commit the merge with git's default message, run the fast checks, push.
 
 ## 4. Fix the check
@@ -57,7 +57,7 @@ Merge, don't rebase: a merge keeps the pushed history intact, so no force-push a
    - **Caused by the PR or the merged base** → fix the root cause in code. Don't skip, mark `xfail`, loosen assertions or disable the check to make it pass — that lands a PR that only *looks* green.
    - **Flaky / infrastructure** (network timeout, runner died, cancelled, unrelated test that passes locally) → `gh run rerun <run-id> --failed` once instead of changing code.
    - **Needs a secret, permission or config you can't change** → **Stuck**.
-3. Reproduce locally where possible, fix, run the same check locally, commit (`fix: <what>`, semantic format), push. Spawn a subagent for non-trivial fixes so this session's context stays on monitoring.
+3. Reproduce locally where possible, fix, run the same check locally, commit (`fix: <what>`, semantic format), push. Spawn a subagent for non-trivial fixes so this session's context stays on monitoring, and have it report every change it made and anything that failed, that it assumed, or that it did not test.
 4. Count attempts per check. The **third** failure of the same check → **Stuck**; you're likely going in circles.
 
 ## 5. Run finalize-pr

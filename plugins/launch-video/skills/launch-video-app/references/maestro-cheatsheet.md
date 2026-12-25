@@ -2,8 +2,8 @@
 
 One flow per demo beat at `video/flows/beat-NN.yaml`. Claude writes these; the user never
 edits them. `record_app.sh` runs every beat's flow back-to-back against the SAME running
-app while a single screen recording captures the whole session, then cuts it into
-`beat-NN.mp4` clips afterwards. That means only beat 1's flow should `launchApp` — beat 2
+app while a single screen recording captures the whole session. `split_beats.py` cuts that
+recording into `beat-NN.mp4` clips later, after the client approves the take. That means only beat 1's flow should `launchApp` — beat 2
 onward starts exactly on the screen where the previous beat left off, and a splash screen
 only really shows up once. A later beat's flow just needs the `appId:` header and picks up
 straight from its first `tapOn`/etc.; don't `launchApp` again unless the story genuinely

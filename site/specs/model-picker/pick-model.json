@@ -40,7 +40,7 @@
           },
           "after": {
             "label": "You get",
-            "text": "Haiku 5.5, medium effort, with the guide row it matched"
+            "text": "Haiku, medium effort, with the guide row it matched"
           },
           "caption": "An example job and the kind of answer you get."
         }
@@ -60,7 +60,7 @@
           "rows": [
             [
               "Model",
-              "One of Haiku 5.5, Sonnet 5.5, Opus 5.5 or Fable 5.2."
+              "One of Haiku, Sonnet, Opus or Fable. The name has no version number: in Claude Code it means the latest version of that family."
             ],
             [
               "Effort",
@@ -82,7 +82,7 @@
         },
         {
           "type": "text",
-          "text": "If your job fits no row clearly, you get Opus 5.5 at medium effort, the guide's own answer for \"you aren't sure yet\"."
+          "text": "If your job fits no row clearly, you get Opus at medium effort, the guide's own answer for \"you aren't sure yet\"."
         }
       ]
     },
@@ -101,7 +101,7 @@
             {
               "title": "Can be out of date",
               "state": "bad",
-              "text": "The guide is stored in the plugin. Run `/model-picker:check-guide` to see whether the live guide changed."
+              "text": "The guide is stored in the plugin. Run `/model-picker:check-guide` to see whether the live guide changed or a newer model is out."
             }
           ]
         }

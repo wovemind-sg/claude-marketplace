@@ -1,5 +1,9 @@
 {
-  "url": "https://claude.dev/blog/which-claude-model-should-you-build-with/",
-  "sha256": "05879c5847ec0b400566be42f7f3163614abe320ad7a8be4466a6e849aa66d04",
-  "checked": "2026-12-10"
+  "urls": [
+    "https://claude.dev/blog/which-claude-model-should-you-build-with/",
+    "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model.md",
+    "https://platform.claude.com/docs/en/models/overview.md"
+  ],
+  "sha256": "961d1d7407054c7305ec53776538f699e2b5b654de0da4521da237728d014613",
+  "checked": "2026-12-25"
 }

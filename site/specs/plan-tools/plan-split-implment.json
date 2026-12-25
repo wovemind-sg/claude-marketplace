@@ -39,7 +39,7 @@
         },
         {
           "type": "text",
-          "text": "Claude asks which model implements: Sonnet, Opus, Haiku or Auto. Auto runs `/model-picker:pick-model` before each session; a follow-up sets the highest model it may pick, and a higher pick runs on the cap with effort one level up. Each pick prints as `Session NN: <model> <effort>`. `--model` and `--max-model` skip the questions."
+          "text": "Claude asks which model implements: Sonnet, Opus, Haiku or Auto. Auto runs `/model-picker:pick-model` before each session; a follow-up sets the highest model it may pick, and a higher pick runs on the cap with effort one level up, at most xhigh. Each pick prints as `Session NN: <model> <effort>`. `--model` and `--max-model` skip the questions."
         },
         {
           "type": "cards",
@@ -261,10 +261,6 @@
             {
               "title": "Improve CLAUDE.md",
               "text": "Runs `/claude-md-management:claude-md-improver` on the root CLAUDE.md if the `claude-md-management` plugin is installed. Otherwise it skips this and says so."
-            },
-            {
-              "title": "Compress CLAUDE.md",
-              "text": "Runs `/caveman:caveman-compress claude.md` if the `caveman` plugin is installed. Otherwise it skips this and says so."
             },
             {
               "title": "Commit",

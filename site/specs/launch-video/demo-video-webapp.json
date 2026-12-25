@@ -31,13 +31,13 @@
         {"title": "Video tools", "state": "info", "text": "ffmpeg built with libass (for captions), Python 3.9+ and pillow."},
         {"title": "Browser recording", "state": "info", "text": "Playwright and Chromium."}
       ]},
-      {"type": "text", "text": "The first thing Claude does is check the tools. If anything is MISSING, it stops and gives you one action: run `/launch-video:launch-video-setup`. It does not continue until the check passes. The setup skill installs or checks everything above. The ElevenLabs key is not needed here."},
+      {"type": "text", "text": "The first thing Claude does is check the tools. If anything other than the ElevenLabs key is MISSING, it stops and gives you one action: run `/launch-video:launch-video-setup`. It does not continue until nothing else is missing. The setup skill installs or checks everything above. The ElevenLabs key is not needed here."},
       {"type": "text", "title": "Your computer", "text": "The scripts are bash and run on macOS and Linux. On Windows, use WSL (Ubuntu)."},
       {"type": "text", "title": "Shared with the full launch video", "text": "The plugin turns an app repo into a launch/promo video: AI presenter intro/outro, real screen recordings, voice-over, and captions. All five skills ship in it, and this one reuses the recording scripts from `launch-video-webapp`. The plugin has no plugin settings, no dependencies and no userConfig."}
     ]},
     {"heading": "Claude works through six steps, asking you only at a few", "short": "The steps", "blocks": [
       {"type": "stepper", "steps": [
-        {"title": "Check the tools", "text": "If anything is MISSING, your one action is to run `/launch-video:launch-video-setup`."},
+        {"title": "Check the tools", "text": "If anything other than the ElevenLabs key is MISSING, your one action is to run `/launch-video:launch-video-setup`."},
         {"title": "Plan the beats", "text": "Claude picks the 2–4 things a first-time viewer must see and writes the shot list in `video/script.md`, one short line per beat describing what happens on screen."},
         {"title": "Record the demo", "text": "Claude starts the app locally, fills it with fictional data so screens are not empty, and records the whole demo in one browser take, paced for a human watching for the first time."},
         {"title": "Review the take in your browser", "text": "A page opens with the take on a timeline. Mark anything too long, leave notes where you want something changed, then send it back or mark it ready. Claude fixes it and shows you again until you mark it ready, then cuts one clip per beat."},

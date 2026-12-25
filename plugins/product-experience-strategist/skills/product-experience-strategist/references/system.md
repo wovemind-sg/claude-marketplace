@@ -70,8 +70,8 @@ Coordinator issues a job with: job ID, project ID, scope, approved decision/refe
 role, allowed writes/tools, inputs, required outputs, acceptance checks, stop conditions.
 
 Worker returns: job ID, tested/input revision, status (`pass` / `needs_fix` / `blocked` /
-`needs_approval`), evidence paths, findings by severity, changed files, tests run/not run, and a
-recommended next action. The coordinator validates a result before changing stage — a worker's
+`needs_approval`), evidence paths, findings by severity, changed files, tests run/not run,
+assumptions made, and a recommended next action. The coordinator validates a result before changing stage — a worker's
 own "pass" is not approval and workers never edit approval evidence or baselines.
 
 ## QA routes — verify availability, don't assume it
@@ -105,14 +105,14 @@ conversation costs like the conversation, so reserve that for when the task genu
 
 Creating a scheduled wakeup, cron job, or recurring check requires the user's explicit
 authorization for that specific schedule. Running a bounded implementation→QA correction loop
-(see below) does not itself authorize scheduling anything — finish the bounded work in the current
+does not itself authorize scheduling anything — finish the bounded work in the current
 run; don't turn it into a standing job on your own judgment.
 
 ## Cross-model boundary (Codex)
 
 A bounded `codex exec` call is read-only by default and reaches only what's explicitly passed to
 it in that call — never assume it shares context with any other Codex conversation, and never let
-it write product files or delegate work back to Claude. If it isn't installed/authenticated, or a
+it write product files or delegate work back to Claude. If it isn't installed/authenticated, or
 the user asked for it and it didn't run, report that plainly rather than mislabeling an
 internal review as a Codex review.
 

@@ -25,7 +25,7 @@ If the repository has a graphify knowledge graph (a `graphify-out/` directory) a
 2. Identify the actors and states that gate behavior: anonymous vs. authenticated user, roles/permissions, feature flags, empty vs. populated data states.
 3. Trace what each interactive element actually does — form submissions, buttons, links, redirects — through to its outcome (page change, record created, email sent, error shown).
 
-For a large codebase, delegate exploration of separate areas to parallel subagents and merge their findings.
+For a large codebase, delegate exploration of separate areas to parallel subagents and merge their findings. Have each one also report the areas it did not read and anything it inferred instead of seeing in the code.
 
 ## Granularity
 
@@ -84,4 +84,4 @@ Keep the section to a few lines — CLAUDE.md is loaded every session, so it ear
 
 ## Finish
 
-Report: total flow count, count per area, granularity used, the file path, and whether CLAUDE.md was created or updated. Do not paste the whole file back into the conversation.
+Report: total flow count, count per area, granularity used, the file path, whether CLAUDE.md was created or updated, and any area not read and anything inferred. Do not paste the whole file back into the conversation.

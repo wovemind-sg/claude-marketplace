@@ -1,6 +1,6 @@
 # Cutover: removing Python and switching deploy
 
-Only start this after every gate in SKILL.md passed. Everything here is on the `go-migration` branch; nothing is committed without the user's ok, and nothing is deployed by the skill — the last step is instructions for the user.
+Do §1 before the e2e gate, because that gate runs on the rewritten conftest. Start the rest only after every gate in SKILL.md passed. Everything here is on the `go-migration` branch; nothing is committed without the user's ok, and nothing is deployed by the skill — the last step is instructions for the user.
 
 ## 1. Rewrite `tests/conftest.py` (if `tests/` stays)
 

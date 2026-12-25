@@ -83,7 +83,7 @@ Resolve all **ask** items with the user in **one** AskUserQuestion, write the an
    gofmt -l . && go vet ./... && go test ./... && \
    python3 ${CLAUDE_PLUGIN_ROOT}/skills/fastapi-go-migration/scripts/inventory.py . --go-routes
    ```
-   `--go-routes` prints Python routes still missing in Go; the session's own routes must not be among them. Then commit (semantic message, pre-approved for the branch only if the user said so; otherwise stop and ask once for the whole branch).
+   `--go-routes` prints Python routes still missing in Go; the session's own routes must not be among them. Then commit (semantic message, pre-approved for the branch only if the user said so; otherwise stop and ask once for the whole branch). Report every change, and anything important that failed, that you assumed, or that you did not run, read or test; state as fact only what the command output shows.
 6. Every Go test you write or port (`cookies_test.go`, `render_test.go`, ported unit tests) follows go-webapp-template's **Parallel tests** pattern; the e2e suite runs with `-n auto`.
 7. Run the Python app on one port and the Go app on another while porting; both read `PORT` from the worktree `.env` (or an explicit override), so ports do not collide across worktrees; `curl -i` the same URL on both when in doubt about a status code or header.
 
@@ -105,7 +105,7 @@ Write the results into `.planning/progress.md`. A failed gate is not a reason to
 
 ## Cutover
 
-Follow `references/cutover.md` top to bottom: conftest, tests-only `pyproject.toml` (or delete), `railpack.json`, `Procfile`, no `railway.json` (the user sets pre-deploy `./out migrate up` in the dashboard, checklist §7), Python deletion, Makefile/.gitignore, CI, README, project CLAUDE.md. Finish by printing the deploy checklist from cutover.md §7 for the user — the skill does not deploy, and does not run `migrate up` against production itself (the first deploy does, via the pre-deploy command).
+Follow `references/cutover.md` from §1b to the end (§1, the conftest, was done for the e2e gate): worktree isolation, tests-only `pyproject.toml` (or delete), `railpack.json`, `Procfile`, no `railway.json` (the user sets pre-deploy `./out migrate up` in the dashboard, checklist §7), Python deletion, Makefile/.gitignore, CI, README, project CLAUDE.md. Finish by printing the deploy checklist from cutover.md §7 for the user — the skill does not deploy, and does not run `migrate up` against production itself (the first deploy does, via the pre-deploy command).
 
 ## Stop and ask (never decide alone)
 

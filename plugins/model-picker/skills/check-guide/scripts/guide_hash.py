@@ -98,7 +98,7 @@ def stale_models(section: str, guide: str) -> list:
     if not names or not all(re.fullmatch(r"Claude [\w .-]+", n) for n in names):
         raise ValueError(f"{OVERVIEW}: model names not found in the table header, layout may have changed")
     line = next((ln for ln in guide.splitlines() if ln.startswith(MODELS_LINE)), "")
-    # The lookahead keeps "Claude Opus 5" from matching inside "Claude Opus 5.6".
+    # The lookahead keeps "Claude Opus 9" from matching inside "Claude Opus 9.1".
     return [n for n in names if not re.search(re.escape(n) + r"(?!\w|\.\d)", line)]
 
 

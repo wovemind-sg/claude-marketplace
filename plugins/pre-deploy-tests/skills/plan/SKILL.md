@@ -127,7 +127,7 @@ Write the needs, the settings profiles and the "Not planned" list into `SPEC.md`
 
 Break the spec into test sessions by split-plan's rules: one goal per session (an area of the app, or a group of flows), about 120k tokens of work, and each session lists its platform copies and the files and flows it covers. Keep the items that drive the same screens together, so one agent learns a screen once. A session holds items of one settings profile only, because a lane runs with one set of settings.
 
-For each session, invoke `/model-picker:pick-model` with the session's goal, its test items and its platform copies as the job. Turn the answer into the lowercase family word (haiku, sonnet, opus, fable). Model order: Haiku < Sonnet < Opus < Fable. If the pick is above the cap from question 7, use the cap model with the effort one level higher (low, medium, high, xhigh, max; max stays max), and note "capped from <model>".
+For each session, invoke `/model-picker:pick-model` with the session's goal, its test items and its platform copies as the job. Turn the answer into the lowercase family word (haiku, sonnet, opus, fable). Model order: Haiku < Sonnet < Opus < Fable. If the pick is above the cap from question 7, use the cap model with the effort one level higher, up to xhigh (low, medium, high, xhigh); a max pick becomes xhigh, and note "capped from <model>".
 
 Show the coverage summary and wait for the user's go-ahead before writing any session file:
 

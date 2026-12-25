@@ -128,7 +128,7 @@
               "icon": "chart",
               "label": "Model per session",
               "arrow": "pick-model",
-              "note": "A pick above your highest model gets that model with one more effort level."
+              "note": "A pick above your highest model gets that model with more effort, at most xhigh."
             },
             {
               "icon": "flag",

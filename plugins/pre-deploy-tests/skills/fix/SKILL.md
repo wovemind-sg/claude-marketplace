@@ -38,7 +38,7 @@ MAIN=$(git worktree list --porcelain | awk 'NR==1{sub(/^worktree /,""); p=$0} NR
 2. **To fix:** every bug with choice `fix` and no `fixed` status. Bugs marked `norepro` or `attention` by an earlier run are tried again.
 3. **Undecided** (no choice doc, not `fixed`): list them, one line each (`BUG-NNN severity title`), and ask once (AskUserQuestion): "Skip the undecided bugs" (Recommended) / "Fix them too" / "Let me choose" (then ask per bug, up to four per call). Bugs added this way get `choice: fix` written to the page so the page shows what was done.
 4. **Skip:** every bug with choice `skip`. Never touch them.
-5. **Model cap:** ask (AskUserQuestion) for the highest model a fix may use: Opus (Recommended), Fable, Sonnet, Haiku. Ask every run. **Capping a pick** (in the planning below and in step 3): turn `/model-picker:pick-model`'s answer into the lowercase family word (haiku, sonnet, opus, fable). Model order: Haiku < Sonnet < Opus < Fable. Above the cap: the cap model with the effort one level higher (low, medium, high, xhigh, max; max stays max).
+5. **Model cap:** ask (AskUserQuestion) for the highest model a fix may use: Opus (Recommended), Fable, Sonnet, Haiku. Ask every run. **Capping a pick** (in the planning below and in step 3): turn `/model-picker:pick-model`'s answer into the lowercase family word (haiku, sonnet, opus, fable). Model order: Haiku < Sonnet < Opus < Fable. Above the cap: the cap model with the effort one level higher, up to xhigh (low, medium, high, xhigh); a max pick becomes xhigh.
 6. **Base branch:** `target.branch` in the record when the target was local; otherwise the repository's default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`).
 
 Nothing to fix and nothing to resume: say so and stop.
@@ -109,8 +109,8 @@ You alone write statuses and republish the page; batch subagents never touch it.
    5. Stop the app you started. No bug fixed: commit nothing and go to the last lines. Otherwise commit each fixed bug with "fix: <what was wrong, in plain words>", staging explicit paths only; never add .pre-deploy-tests/.
    6. Invoke /plan-tools:finalize-pr with: "base: <base>; push and PR creation are already approved; no follow-up issues: fix every residual item on this branch; PR body includes the test plan and its results, 'Fixes BUG-NNN, BUG-MMM from the pre-deploy tests' with each fixed bug's title, one line per bug of this batch not fixed and why, and the page link <url>". Do each of its steps yourself instead of spawning agents.
    7. gh pr merge <pr> --auto --squash. If the repository does not allow auto-merge, every fixed bug is STUCK "auto-merge is off". Otherwise invoke /plan-tools:monitor-pr <pr> and follow it until the PR merges. Where monitor-pr would stop and wait for the user (the same check failing three times, the PR closed, a conflict needing a product decision, still open after six hours because a review never came), do not wait: every fixed bug is STUCK with that reason, and the PR stays open.
-   End with one line per bug and nothing after them:
-   BUG-NNN: FIXED <pr url>   or   BUG-NNN: NOREPRO <what you did and saw>   or   BUG-NNN: STUCK <what failed> [<pr url>]
+   End with one line per bug and nothing after them. Add the "not verified" part to a FIXED line only when a place, test or capture from steps 3 and 4 was not checked:
+   BUG-NNN: FIXED <pr url> [not verified: <what and why>]   or   BUG-NNN: NOREPRO <what you did and saw>   or   BUG-NNN: STUCK <what failed> [<pr url>]
    ```
 
    **Resume** batch: the same prompt, plus "The PR <url> is already open on this branch with the fixes; start at step 7, and give FIXED or STUCK for each bug it fixes."
@@ -119,7 +119,7 @@ You alone write statuses and republish the page; batch subagents never touch it.
 ## 4. Close out the wave
 
 1. **Statuses**, one per bug, from its batch's last lines:
-   - `FIXED <url>` → `{"status": "fixed", "pr": "<url>", "note": ""}`.
+   - `FIXED <url>` → `{"status": "fixed", "pr": "<url>", "note": ""}`; with `[not verified: <what and why>]` after the URL, `note` is `not verified: <what and why>`.
    - `NOREPRO <reason>` → `{"status": "norepro", "pr": "", "note": "<reason>"}`.
    - `STUCK <reason>`, or no line for the bug → `{"status": "attention", "pr": "<url or empty>", "note": "<reason>"}`.
 
@@ -144,7 +144,7 @@ You alone write statuses and republish the page; batch subagents never touch it.
 End with:
 
 - the waves: per wave, each PR with its bugs;
-- fixed: `BUG-NNN title: PR url`;
+- fixed: `BUG-NNN title: PR url`, with its "not verified" note if any;
 - not reproduced: `BUG-NNN title: reason`;
 - needs attention: `BUG-NNN title: reason, PR url if any` (including "waits on BUG-NNN");
 - skipped: the bugs marked Skip, and undecided ones left out;

@@ -5,7 +5,11 @@ argument-hint: [optional extra context for the review/PR, e.g. target branch] [-
 
 Finalize the current branch's work into a PR-ready state, then open the PR.
 
-Flags: remove `--label <name>`, `--model <name>` and `--max-model <name>` from `$ARGUMENTS` before anything below reads them. `--model <name>` replaces `sonnet` in every `model: sonnet` below (default `sonnet`). `--model auto`: before each such spawn, invoke `/model-picker:pick-model` with that agent's prompt as the job. If it is unavailable, stop before the first spawn and tell the user; do not fall back to another model. pick-model names models like "Opus 5.5"; use the lowercase family word (haiku, sonnet, opus, fable) as the Agent `model` value. The cap is `--max-model <name>` (default none, so fable is allowed; model order: haiku < sonnet < opus < fable). If the pick is above the cap, use the cap model with the effort one level higher (low, medium, high, xhigh, max; max stays max). Spawn the agent with that `model` and `effort`, and print one line first: `Step <N>: <model> <effort>[, capped from <model>]`. Include these lines in the final report. `--label <name>` is the label meant wherever this file says `ai` (default `ai`); pass it on to `/plan-tools:write-issue` in step 4.
+Flags: remove `--label <name>`, `--model <name>` and `--max-model <name>` from `$ARGUMENTS` before anything below reads them. `--model <name>` replaces `sonnet` in every `model: sonnet` below (default `sonnet`). `--model auto`: before each such spawn, invoke `/model-picker:pick-model` with that agent's prompt as the job. If it is unavailable, stop before the first spawn and tell the user; do not fall back to another model. pick-model answers with a family name; use it in lowercase (haiku, sonnet, opus, fable) as the Agent `model` value. The cap is `--max-model <name>` (default none, so fable is allowed; model order: haiku < sonnet < opus < fable). If the pick is above the cap, use the cap model with the effort one level higher, up to xhigh (low, medium, high, xhigh); a max pick becomes xhigh. Spawn the agent with that `model` and `effort`, and print one line first: `Step <N>: <model> <effort>[, capped from <model>]`. Include these lines in the final report. `--label <name>` is the label meant wherever this file says `ai` (default `ai`); pass it on to `/plan-tools:write-issue` in step 4.
+
+**Reports.** End the prompt of every agent spawned in steps 1, 1b, 2, 3b and 4 with this text; when you do a step yourself, report by it too:
+
+> In your report, list every change you made and anything important that failed, that you assumed, or that you did not run, read or test. State as fact only what your tool results show. Leave out routine steps.
 
 Steps:
 
@@ -49,17 +53,17 @@ Steps:
 
 1. **Review + fix.** Run only if the `code-review` skill is installed (`/code-review` is in the skill list); otherwise skip this step and say so in the report. Spawn an agent (subagent_type: general-purpose, model: sonnet) with a prompt that:
    - Instructs it to run `/code-review high --fix` (invoke the `code-review` skill with the level `high` first, then the `--fix` flag) on the current diff/branch — or, on an incremental run, only on `git diff $BASE..HEAD` (it may read whole files for context, but reports and fixes only findings in that diff).
-   - Instructs it to apply all findings it fixes, and to report back: what was fixed, and any findings it did NOT fix (with reason — e.g. out of scope, needs a design decision, low confidence).
+   - Instructs it to apply all findings it fixes, and to report back: what was fixed, and any findings it did NOT fix (with reason — e.g. out of scope, needs a design decision, low confidence), and any part of the diff it did not review.
    - Pass along "$ARGUMENTS" as extra context if provided. If "$ARGUMENTS" names a review level (`low|medium|high|xhigh|max`), use that level instead of `high`. Always pass a level explicitly — never rely on the code-review skill's remembered last level.
 
 1b. **Security review.** Run when the diff (`$BASE..HEAD` on an incremental run) touches auth, sessions or permissions; request input (forms, params, bodies, uploads); DB queries; shell or subprocess calls; file paths; outbound HTTP, webhooks or redirects; templates that render user data; crypto, tokens or secrets; CORS, CSP or cookie config; or dependency manifests. `$ARGUMENTS` containing "security" forces it. Run only if the `security-review` skill is installed (`/security-review` is in the skill list); otherwise skip this step and say so in the report. Skip with a one-line note for docs-, tests- or styles-only diffs. It runs after step 1 so it reviews the final code, and before step 2 so its fixes get tested. Spawn an agent (subagent_type: general-purpose, model: sonnet) with a prompt that:
    - Instructs it to invoke `/security-review` on the diff (on an incremental run, only `git diff $BASE..HEAD`; also include uncommitted working-tree changes from step 1 via `git diff HEAD`; it may read whole files for context).
-   - Instructs it to fix every high-confidence finding, commit the fixes, and report back: what it fixed, and any findings it did NOT fix (with reason — e.g. low confidence, needs a design decision).
+   - Instructs it to fix every high-confidence finding, commit the fixes, and report back: what it fixed, and any findings it did NOT fix (with reason — e.g. low confidence, needs a design decision), and any part of the diff it did not review.
 
 2. **Test plan.** Once step 1b finishes (or is skipped), spawn an agent (subagent_type: general-purpose, model: sonnet) with a prompt that:
    - Points it at the current diff/branch (on an incremental run, `git diff $BASE..HEAD`) and the fixes applied in steps 1 and 1b.
    - Instructs it to write a concrete test plan covering the changed behavior (happy path + edge cases), execute it (run existing tests, add missing ones, exercise the feature per project conventions — e.g. via the `run` skill if this is a UI/app change), and fix anything it finds broken.
-   - Instructs it to report back: the test plan, results, what it fixed, and anything it found but did NOT fix (with reason).
+   - Instructs it to report back: the test plan with each item marked passed, failed, or not run and why, what it fixed, and anything it found but did NOT fix (with reason).
 
 3. **Update user flows.** If `user-flows.md` exists at the repository root, invoke `/user-flows:update-user-flows` to sync it with the changes made in steps 1–2, then commit the result. Skip this step if the file doesn't exist.
 
@@ -112,9 +116,10 @@ Steps:
 8. **Report back.** Summarize to the user in one pass:
    - What `/code-review --fix` fixed, and what it left (with reasons).
    - The security review: what it fixed and deferred, or why it was skipped.
-   - The test plan, what passed, what was fixed.
+   - The test plan: each item passed, failed, or not run and why, and what was fixed.
    - Whether user flows were synced.
    - What the repo steps (`.claude/finalize-pr.md`) did, or that none exist.
+   - Anything else the steps reported as failed, assumed, or not reviewed, run or tested.
    - Which residual items were fixed in step 4, and which follow-up issues were opened (URLs).
    - The UI audit URL, its password if any, and counts (or why it was skipped).
    - The PR URL, or that the branch is ready but not pushed (push/PR answer "No").

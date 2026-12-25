@@ -15,7 +15,7 @@
         ["Extra context", "Optional", "Passed to the code review and the PR, for example the target branch. A review level word (`low`, `medium`, `high`, `xhigh`, `max`) sets the review level. The word \"security\" forces the security review."],
         ["`--label <name>`", "`ai`", "The label on any follow-up issues it opens."],
         ["`--model <name>`", "`sonnet`", "The model every helper runs on. `auto` lets `/model-picker:pick-model` choose a model and effort for each helper."],
-        ["`--max-model <name>`", "No cap", "With `--model auto`, the highest model it may pick. A higher pick runs on the cap model with effort one level up."]
+        ["`--max-model <name>`", "No cap", "With `--model auto`, the highest model it may pick. A higher pick runs on the cap model with effort one level up, at most xhigh."]
       ]},
       {"type": "chain", "title": "Where it fits in a typical plan workflow", "nodes": [
         {"icon": "file", "label": "`split-plan`"},
@@ -155,7 +155,8 @@
       {"type": "list", "title": "The report lists", "items": [
         "What `/code-review --fix` fixed, and what it left, with reasons.",
         "The security review: what it fixed and deferred, or why it was skipped.",
-        "The test plan, what passed, what was fixed, and anything it found but did not fix, with the reason.",
+        "The test plan: each item passed, failed, or not run and why, what was fixed, and anything it found but did not fix, with the reason.",
+        "Anything else a stage reported as failed, assumed, or not reviewed, run or tested.",
         "Whether user flows were synced.",
         "What the repository steps in `.claude/finalize-pr.md` did, or that none exist.",
         "Which leftover items were fixed, and which follow-up issues were opened, with URLs.",

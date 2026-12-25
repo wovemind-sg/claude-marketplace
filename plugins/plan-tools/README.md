@@ -239,6 +239,16 @@ Usage:
 /plan-tools:plan-implement-complete [optional plan file] [--branch <name>]   # default branch plan/<feature-name>
 ```
 
+### `/plan-tools:dev-cycle`
+
+Runs the whole cycle for one feature, change or fix: enters plan mode and writes the plan with `plan-helper`, waits for your approval, runs `split-plan` if the plan is too big for one session, then runs `plan-implement-complete` to implement it and finalize the PR. It calls those skills rather than copying them, so changes to them apply here too.
+
+Usage:
+
+```
+/plan-tools:dev-cycle <the feature, change or fix to build>
+```
+
 ### `/plan-tools:monitor-pr`
 
 Babysits an open PR until it merges. Polls in the background, waking on PR events via `gh event listen` when available (`gh` ≥ 2.105.0 plus the GitHub Event Streams preview), else sleeping between polls; when a check fails it fixes the root cause (or reruns once if flaky) and pushes; when the base branch moves it merges the base in, resolves conflicts keeping both sides' intent, and pushes; when the base branch requires the `finalize-pr` status and the head lacks it, runs `/plan-tools:finalize-pr` and makes sure the status lands on the pushed head. Never force-pushes or merges the PR itself — offers to enable auto-merge if it's off. Stops and asks when stuck (PR closed, fork, dirty tree, same check failing 3 times, conflict needing a product decision).

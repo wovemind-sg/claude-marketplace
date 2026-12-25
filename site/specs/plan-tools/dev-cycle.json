@@ -1,0 +1,106 @@
+{
+  "title": "Run the Dev Cycle",
+  "page_type": "how-to",
+  "gist": {
+    "kind": "chain",
+    "nodes": [
+      {
+        "icon": "file",
+        "label": "Describe the work"
+      },
+      {
+        "icon": "check-circle",
+        "label": "Approve the plan",
+        "arrow": "Claude plans"
+      },
+      {
+        "icon": "code",
+        "label": "Plan is built",
+        "arrow": "split if big"
+      },
+      {
+        "icon": "rocket",
+        "label": "PR opened or merged",
+        "arrow": "then",
+        "outcome": true
+      }
+    ]
+  },
+  "bottom_line": "Type `/plan-tools:dev-cycle` with what you want built. Claude plans it, waits for your approval, then implements it and opens the pull request.",
+  "sections": [
+    {
+      "heading": "Run it with the feature, change or fix you want",
+      "short": "Run it",
+      "blocks": [
+        {
+          "type": "code",
+          "code": "/plan-tools:dev-cycle <the feature, change or fix to build>",
+          "caption": "The description is required. Without it, Claude asks what to build."
+        },
+        {
+          "type": "table",
+          "title": "What you can pass",
+          "columns": [
+            "Part",
+            "Required?",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "The feature, change or fix to build",
+              "Yes",
+              "Claude writes the plan for it, then builds and ships that plan."
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Things you might say that call for it",
+          "items": [
+            "\"run the dev cycle\"",
+            "\"plan and ship this\"",
+            "\"build this end to end\"",
+            "\"take this from plan to PR\""
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Three skills run in order, and you approve the plan in between",
+      "short": "What happens",
+      "blocks": [
+        {
+          "type": "stepper",
+          "steps": [
+            {
+              "title": "Plan",
+              "text": "Claude enters plan mode and writes the plan with `/plan-tools:plan-helper`. You approve it or ask for changes. Nothing is built before you approve."
+            },
+            {
+              "title": "Split, only if needed",
+              "text": "If the approved plan is too big for one session, Claude splits it with `/plan-tools:split-plan`. Otherwise it skips this step and tells you. After a split it carries on without stopping."
+            },
+            {
+              "title": "Implement and ship",
+              "text": "Claude runs `/plan-tools:plan-implement-complete`, which asks its questions once, builds the plan, reviews it and opens the pull request (or stops before pushing if you decline that)."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Each step uses the current version of that skill, so its questions, options and requirements are the ones on that skill's own page."
+        }
+      ]
+    }
+  ],
+  "next_action": {
+    "text": "Type `/plan-tools:dev-cycle` followed by one sentence describing what you want built.",
+    "detail": "You will be asked to approve the plan, then to answer plan-implement-complete's questions."
+  },
+  "sources": [
+    {
+      "label": "plan-tools on GitHub",
+      "url": "https://github.com/wovemind-sg/claude-marketplace/tree/main/plugins/plan-tools"
+    }
+  ]
+}

@@ -16,8 +16,8 @@ Enter plan mode (EnterPlanMode) if not already in it. Invoke `/plan-tools:plan-h
 
 ## 2. Split, only if needed
 
-Judge the approved plan: can one implementing subagent finish it in a single context? If yes, skip this step and say so in one line. If no, or you cannot tell, invoke `/plan-tools:split-plan` on the approved plan and follow it. The plan is already written and approved, so it only splits; it does not re-plan.
+Judge the approved plan: can one implementing subagent finish it in a single context? If yes, skip this step and say so in one line. If no, or you cannot tell, invoke `/plan-tools:split-plan` on the approved plan (give it the plan's file path) and follow it. The plan is already written and approved, so it only splits; it does not re-plan. If split-plan stops because the plan fits one session, that is not the end of the cycle: carry on to step 3 as an unsplit plan. If it splits, split-plan's session breakdown was not part of the plan the user approved, so show it and wait for the user's go-ahead before step 3.
 
 ## 3. Implement and ship
 
-Invoke `/plan-tools:plan-implement-complete` and follow it to the end. It finds the plan itself (the `.planning/` sessions from step 2, or the plan just approved in this conversation), asks its own up-front questions, implements, runs finalize-pr and opens the PR.
+Invoke `/plan-tools:plan-implement-complete` and follow it to the end. If step 2 split the plan, it finds the `.planning/` sessions itself. Otherwise pass it the approved plan's file path, because it prefers any existing `.planning/progress.md` over the plan argument, so if a `.planning/` from earlier work exists, ask the user what to do with it first. It asks its own up-front questions, implements, runs finalize-pr and opens the PR.

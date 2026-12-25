@@ -78,11 +78,11 @@
             },
             {
               "title": "Split, only if needed",
-              "text": "If the approved plan is too big for one session, Claude splits it with `/plan-tools:split-plan`. Otherwise it skips this step and tells you."
+              "text": "If the approved plan is too big for one session, Claude splits it with `/plan-tools:split-plan`. Otherwise it skips this step and tells you. After a split, you review the session list before anything is built."
             },
             {
               "title": "Implement and ship",
-              "text": "Claude runs `/plan-tools:plan-implement-complete`, which asks its questions once, builds the plan, reviews it and opens the pull request."
+              "text": "Claude runs `/plan-tools:plan-implement-complete`, which asks its questions once, builds the plan, reviews it and opens the pull request (or stops before pushing if you decline that)."
             }
           ]
         },

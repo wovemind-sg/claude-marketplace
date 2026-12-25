@@ -16,7 +16,7 @@ Enter plan mode (EnterPlanMode) if not already in it. Invoke `/plan-tools:plan-h
 
 ## 2. Split, only if needed
 
-Judge the approved plan: can one implementing subagent finish it in a single context? If yes, skip this step and say so in one line. If no, or you cannot tell, invoke `/plan-tools:split-plan` and follow it, telling it the approved plan's file path in plain words (its only argument is an optional target-model word, so do not pass the path as the argument). The plan is already written and approved, so it only splits; it does not re-plan. If split-plan stops because the plan fits one session, that is not the end of the cycle: carry on to step 3 as an unsplit plan. If it splits, split-plan's session breakdown was not part of the plan the user approved, so show it and wait for the user's go-ahead before step 3.
+Judge the approved plan: can one implementing subagent finish it in a single context? If yes, skip this step and say so in one line. If no, or you cannot tell, invoke `/plan-tools:split-plan` and follow it, telling it the approved plan's file path in plain words (its only argument is an optional target-model word, so do not pass the path as the argument). The plan is already written and approved, so it only splits; it does not re-plan. If split-plan stops because the plan fits one session, that is not the end of the cycle: carry on to step 3 as an unsplit plan. If it splits, go straight on to step 3 without waiting: the user approved the plan already, so split-plan's closing review of the session list is not a stop here.
 
 ## 3. Implement and ship
 

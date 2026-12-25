@@ -78,7 +78,7 @@
             },
             {
               "title": "Split, only if needed",
-              "text": "If the approved plan is too big for one session, Claude splits it with `/plan-tools:split-plan`. Otherwise it skips this step and tells you. After a split, you review the session list before anything is built."
+              "text": "If the approved plan is too big for one session, Claude splits it with `/plan-tools:split-plan`. Otherwise it skips this step and tells you. After a split it carries on without stopping."
             },
             {
               "title": "Implement and ship",

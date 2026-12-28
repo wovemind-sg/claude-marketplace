@@ -42,7 +42,8 @@ def version(text: str) -> tuple:
 
 def model_version(model_id: str) -> tuple:
     """(5, 6) from "claude-opus-5-6", ignoring dates, provider prefixes and "[1m]"."""
-    nums = [int(n) for n in re.findall(r"-(\d{1,2})(?!\d)", model_id)]
+    name = re.sub(r"^.*(?=claude-)", "", model_id)  # a Bedrock ARN has digits in its region: "us-east-1"
+    nums = [int(n) for n in re.findall(r"-(\d{1,2})(?!\d)", name)]
     return tuple(nums + [0] * (2 - len(nums)))
 
 
@@ -122,6 +123,8 @@ def selftest() -> None:
     for model, ok in (("claude-opus-5-10", True), ("claude-opus-5-10[1m]", True), ("claude-opus-5-9", False),
                       ("claude-opus-5", False), ("claude-opus-4-20250514", False), ("claude-opus-6", True),
                       ("global.anthropic.claude-opus-5-10-v1:0", True), ("claude-haiku-5-5", True),
+                      ("arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-opus-5-10", True),
+                      ("arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.anthropic.claude-opus-5-9", False),
                       ("claude-3-5-haiku-20241022", False), ("claude-mythos-5-2", False), ("gpt-9", False)):
         r = run(model=model)
         assert r["session_model"]["ok"] is ok and r["ok"] is ok, (model, r["session_model"])

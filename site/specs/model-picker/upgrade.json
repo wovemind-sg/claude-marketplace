@@ -74,7 +74,7 @@
           "rows": [
             [
               "Claude Code is outdated",
-              "Run `claude update`, then restart the session."
+              "Run `claude update`, then restart the session. On the stable channel, first switch **Auto-update channel** to latest in `/config`."
             ],
             [
               "The session model is outdated",

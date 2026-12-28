@@ -38,7 +38,7 @@ Download with `curl -sSfL` into a temporary folder outside the target and read t
 2. For each entry of `latest_models`: its migration guide, its prompting page ("Prompting Claude ...") and its what's-new page.
 3. For all models: prompting best practices, effort, and model deprecations.
 
-For advice on models and prompting, use only these pages; step 4 names the Claude Code pages and the platform ID table to use for those. A page written for an older model, such as its prompting page, describes that model: do not follow links to one or take advice from it, even where a current page points there.
+For advice on models and prompting, use only these pages and the two helpers step 4 names, the `/claude-api` skill and the `pick-model` guide. Step 4 also names the Claude Code pages and the platform ID table to use for those. A page written for an older model, such as its prompting page, describes that model: do not follow links to one or take advice from it, even where a current page points there.
 
 If the index lacks one of these pages, or a listed page does not load, the skill no longer fits the docs. Show the alert "This skill needs an update", name the missing page, give the commands and the issue link from step 1, and stop.
 
@@ -100,6 +100,8 @@ Then ask with AskUserQuestion: apply all, choose per group, or apply none (repor
 Do not commit. The user reviews the diff first.
 
 ## 7. Report
+
+Use these headings. Leave one out only when it has nothing to list.
 
 - **Changed**: each file, with one line on what and why.
 - **Skipped**: what you left alone or the user declined, and the reason. Include follow-ups outside the scope.

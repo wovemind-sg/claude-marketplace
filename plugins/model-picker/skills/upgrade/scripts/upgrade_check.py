@@ -121,6 +121,7 @@ def selftest() -> None:
     assert not run(cc="2.1.7 (Claude Code)")["claude_code"]["ok"]
     assert not run(cc="2.1.7 (Claude Code)")["ok"]
     assert run(cc="2.1.8 (Claude Code)")["ok"], "the newest stable release is current"
+    assert run(cc="2.1.9 (Claude Code)")["ok"], "between stable and latest is current"
     assert not run(cc="2.1.9 (Claude Code)", NPM='{"latest": "2.1.10"}')["ok"], "no stable tag: compare with latest"
     assert run(cc="2.2.0 (Claude Code)")["ok"], "a preview build is not outdated"
 

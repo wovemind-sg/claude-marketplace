@@ -64,7 +64,7 @@ Then check there is something to show:
 
 Ask everything in one `AskUserQuestion` call, so the user answers once and the build then runs without stopping. A call holds up to 4 questions; when they do not fit, put the rest in a second call right after.
 
-- Unless `--model` was given: "Which model should build the mockup?" Options: Opus (first, the default: turning screenshots into a coherent page takes judgment), Sonnet (cheaper and faster).
+- Unless `--model` was given: "Which model should build the mockup?" Options: Opus (first, the default: turning screenshots into a coherent page takes judgment), Sonnet (cheaper and faster). Pass the answer to the `Agent` `model` as its lowercase alias (`opus` or `sonnet`).
 - One question per included app page: "How should the <page name> mockup treat the current page?" Options:
   - "Shallow redesign" (first): keeps the real page's structure from the repo's templates. A table stays a table, a list stays a list, and every section, field and control stays. Anything else may change, such as the look, the spacing, the order and what the headers do. Adds nothing and removes nothing. Use this when the page works and mainly needs to look better.
   - "Deep redesign": keeps every feature and all the data the page shows, but may change how they are presented. It may reorder them, turn a table into a list of cards or into a graph of the same data, and add new elements, but removes nothing. Use this when the page has the right content but should present it differently.

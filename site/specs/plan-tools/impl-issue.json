@@ -48,7 +48,7 @@
     {"heading": "If a check fails, nothing is pushed", "short": "If it fails", "blocks": [
       {"type": "cards", "cards": [
         {"title": "No issue found", "state": "warn", "text": "It stops and tells you. It does not fall back to a different issue."},
-        {"title": "A check fails", "state": "warn", "text": "If any verification step fails, such as tests or build, it stops and reports back without pushing or opening a PR."}
+        {"title": "A check fails", "state": "warn", "text": "If tests or build fail, it tries to fix the cause. If they still fail, it stops without pushing or opening a PR."}
       ]}
     ]},
     {"heading": "You get a summary, the closed issue number and the PR link", "short": "The result", "blocks": [

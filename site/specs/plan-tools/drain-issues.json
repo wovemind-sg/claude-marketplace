@@ -69,7 +69,7 @@
         {"from": "stuck", "to": "stop", "label": "then"}
       ]},
       {"type": "cards", "cards": [
-        {"title": "Needs your decision", "state": "warn", "text": "On something hard, significant, or a decision only you can make, the helper sends a notification describing the blocker and stops rather than guessing. The loop waits for you."},
+        {"title": "Needs your decision", "state": "warn", "text": "On a decision only you can make, or access it lacks, the helper sends a notification describing the blocker and stops rather than guessing. The loop waits for you."},
         {"title": "Stuck", "state": "blocked", "text": "On an unresolved failure, it sends a notification describing what is stuck and stops the loop."},
         {"title": "Helper died mid-run", "state": "blocked", "text": "Every 20 minutes it checks the helper is alive. If it is gone without a completion report, it sends a notification that the cycle died mid-run and stops the loop."},
         {"title": "Queue empty", "state": "done", "text": "When no open labeled issues remain, it sends \"No issues left\" and stops."}

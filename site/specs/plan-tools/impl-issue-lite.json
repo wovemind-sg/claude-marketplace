@@ -53,7 +53,7 @@
       {"type": "cards", "cards": [
         {"title": "No issue found", "state": "warn", "text": "It stops and tells you. It does not fall back to a different issue."},
         {"title": "Issue is not trivial", "state": "warn", "text": "It stops without pushing or opening a PR.", "points": [{"sign": "+", "text": "Run `/plan-tools:impl-issue` for that issue instead"}]},
-        {"title": "A check fails", "state": "warn", "text": "If any verification step fails, such as tests or build, it stops and reports back without pushing or opening a PR."}
+        {"title": "A check fails", "state": "warn", "text": "If its change breaks tests or build, it tries to fix that. If a check still fails, nothing is pushed."}
       ]}
     ]},
     {"heading": "You get a summary, the closed issue number and the PR link", "short": "The result", "blocks": [

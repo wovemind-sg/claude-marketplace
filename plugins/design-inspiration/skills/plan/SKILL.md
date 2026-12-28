@@ -28,7 +28,7 @@ Parse `$ARGUMENTS`:
 
 ## 1. Ask for the model and the question level
 
-Ask this after step 3 passes, so a run that stops for want of a Love card asks nothing, and in the same `AskUserQuestion` call as any step 2 item 4 question. Unless `--model` was given, ask: "Which model should write the plan?" Options: Opus (first, the default: planning a redesign takes judgment across many files), Sonnet (cheaper and faster). Use the answer as the `Agent` `model`.
+Ask this after step 3 passes, so a run that stops for want of a Love card asks nothing, and in the same `AskUserQuestion` call as any step 2 item 4 question. Unless `--model` was given, ask: "Which model should write the plan?" Options: Opus (first, the default: planning a redesign takes judgment across many files), Sonnet (cheaper and faster). Pass the answer to the `Agent` `model` as its lowercase alias (`opus` or `sonnet`).
 
 In the same call, always ask the question level, which sets how many of the planner's open choices come back to the user (the `/plan-tools:plan-helper` levels): "Which design and implementation choices should the planner ask you about?" Options: Everything (every open choice is asked), Balanced (anything you will see or that is costly to undo is asked; internal details are decided by the planner and listed in the plan), Material only (only choices that change the direction of the work or cannot be cheaply undone are asked; everything else, small design details included, is decided and listed). Pass the answer to the planner as `everything`, `balanced` or `material`.
 

@@ -828,10 +828,9 @@ type Message struct {
 // Options mirrors the keyword arguments of the Python invoke_ai_model.
 type Options struct {
 	Model            string
-	Temperature      float64
 	SystemPromptName string         // rendered from templates/prompts/<name>.txt and prepended
 	PromptContext    any            // data for that template
-	Extra            map[string]any // forwarded verbatim into the request body (top_p, max_tokens, ...)
+	Extra            map[string]any // forwarded verbatim into the request body (max_tokens, ...)
 }
 
 type Response struct {
@@ -886,9 +885,8 @@ func (c *Client) Invoke(ctx context.Context, messages []Message, opts Options) (
 		messages = append([]Message{{Role: "system", Content: system}}, messages...)
 	}
 	body := map[string]any{
-		"model":       opts.Model,
-		"messages":    messages,
-		"temperature": opts.Temperature,
+		"model":    opts.Model,
+		"messages": messages,
 	}
 	for k, v := range opts.Extra {
 		body[k] = v
@@ -947,10 +945,6 @@ func (c *Client) GetResponse(ctx context.Context, messages []Message, opts Optio
 
 // GetJSONResponse extracts the outermost {...} from the reply and decodes it.
 func (c *Client) GetJSONResponse(ctx context.Context, messages []Message, opts Options) (map[string]any, error) {
-	if opts.Extra == nil {
-		opts.Extra = map[string]any{}
-	}
-	opts.Extra["top_p"] = 1
 	content, err := c.GetResponse(ctx, messages, opts)
 	if err != nil {
 		return nil, err

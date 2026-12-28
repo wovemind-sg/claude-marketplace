@@ -14,7 +14,7 @@ Target: `$ARGUMENTS`
 
 An outdated session upgrades files to outdated advice, so this check decides whether the run may continue.
 
-1. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/upgrade_check.py --session-model <id>`, with the exact model ID this session runs on (your system prompt names it). It prints JSON.
+1. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/upgrade_check.py --session-model "<id>"`, with the exact model ID this session runs on (your system prompt names it). Keep the quotes: an ID can end in `[1m]`, which the shell would expand. It prints JSON.
 2. Run `claude doctor </dev/null` with a 60 second timeout on the tool call. It works without a terminal and only reads. If it fails, hangs or prints nothing, ask the user to run `/doctor`, and continue with what they report.
 
 Read the JSON in this order. In each case below, tell the user what to do and stop: do not scan, and do not offer to go on anyway.
@@ -89,7 +89,7 @@ Then ask with AskUserQuestion: apply all, choose per group, or apply none (repor
 
 ## 6. Apply
 
-1. If an approved file is not tracked in git, as is usual under `~/.claude`, or has uncommitted changes, first copy it to a temporary folder and note the path, because there is no other way back.
+1. If an approved file is not tracked in git, as is usual under `~/.claude`, or has uncommitted changes, first copy it to a new folder from `mktemp -d` (only the user can read it) and note the path, because there is no other way back.
 2. Make the approved edits and nothing else.
 3. Follow the project's own rules from its `CLAUDE.md` for such a change, within the scope from step 3, and run its validators and tests. Parse every edited JSON or YAML file.
 4. Search again for the old IDs and parameters to confirm that only the ones left on purpose remain.

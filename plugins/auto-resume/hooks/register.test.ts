@@ -44,7 +44,7 @@ test('a prompt with /auto-resume continues after the reset, the token stripped',
   await clock.advance(3 * 60 * MIN) // reset time reached, buffer not yet
   expect(sent.length).toBe(1)
   await clock.advance(4 * MIN)
-  expect(sent).toEqual(['do the thing', 'continue'])
+  expect(sent).toEqual(['do the thing', 'Continue the task that the usage limit interrupted.'])
 })
 
 test('/plan-implement-complete /auto-resume arms it and the command gets clean args', async ($, on) => {
@@ -55,7 +55,7 @@ test('/plan-implement-complete /auto-resume arms it and the command gets clean a
 
   await limit($)
   await clock.advance(4 * 60 * MIN)
-  expect(sent).toEqual(['continue'])
+  expect(sent).toEqual(['Continue the task that the usage limit interrupted.'])
 })
 
 test('without arming, nothing is sent; /auto-resume on arms every session, off disarms', async ($, on) => {
@@ -74,7 +74,7 @@ test('without arming, nothing is sent; /auto-resume on arms every session, off d
   await $.command.run({ command: 'auto-resume', args: 'on', origin: composer } as never)
   await limit($)
   await clock.advance(4 * 60 * MIN)
-  expect(sent).toEqual(['continue'])
+  expect(sent).toEqual(['Continue the task that the usage limit interrupted.'])
 })
 
 test('a main-loop turn before the reset cancels; a subagent turn or limit does not', async ($, on) => {
@@ -102,7 +102,7 @@ test('no exhausted window reported: retry in 30 minutes', async ($, on) => {
   await clock.advance(29 * MIN)
   expect(sent).toEqual([])
   await clock.advance(2 * MIN)
-  expect(sent).toEqual(['continue'])
+  expect(sent).toEqual(['Continue the task that the usage limit interrupted.'])
 })
 
 test('a new prompt typed by the person ends the one-task arming', async ($, on) => {
@@ -140,7 +140,7 @@ test('on/off confirm and are case-insensitive; an invalid arg shows usage and ch
   expect((await run($)).text).toBe('Auto-resume is on for every session.') // still on
   await limit($)
   await clock.advance(4 * 60 * MIN)
-  expect(sent).toEqual(['continue'])
+  expect(sent).toEqual(['Continue the task that the usage limit interrupted.'])
 })
 
 test('/auto-resume typed alone as a prompt does not arm', async ($, on) => {
@@ -180,9 +180,9 @@ test('a second StopFailure reschedules instead of doubling the send', async ($, 
   await clock.advance(60 * MIN)
   await limit($) // same reset time again: still one send
   await clock.advance(4 * 60 * MIN)
-  expect(sent).toEqual(['continue'])
+  expect(sent).toEqual(['Continue the task that the usage limit interrupted.'])
   await clock.advance(4 * 60 * MIN)
-  expect(sent).toEqual(['continue'])
+  expect(sent).toEqual(['Continue the task that the usage limit interrupted.'])
 })
 
 test('a pending send is restored after a reload (session.start again, same store)', async ($, on) => {
@@ -194,7 +194,7 @@ test('a pending send is restored after a reload (session.start again, same store
   await start($) // the reload
   expect((await run($)).text).toMatch(/Next "continue" at/)
   await clock.advance(4 * 60 * MIN)
-  expect(sent).toEqual(['continue'])
+  expect(sent).toEqual(['Continue the task that the usage limit interrupted.'])
 })
 
 test('/auto-resume off cancels a pending send', async ($, on) => {

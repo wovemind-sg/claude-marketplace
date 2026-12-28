@@ -46,7 +46,7 @@ async function tick($: $) {
   const p = await load($)
   if (p.resetAt === null || (await $.clock.now()) < p.resetAt) return
   await save($, { ...p, resetAt: null })
-  await $.prompt.submit({ text: 'continue' })
+  await $.prompt.submit({ text: 'Continue the task that the usage limit interrupted.' })
 }
 
 export const register: Register = on => {

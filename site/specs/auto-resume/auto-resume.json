@@ -5,9 +5,9 @@
     {"icon": "code", "label": "Type /auto-resume on"},
     {"icon": "pause", "label": "Usage limit stops session", "arrow": "later"},
     {"icon": "clock", "label": "The limit resets", "arrow": "wait"},
-    {"icon": "repeat", "label": "continue typed for you", "arrow": "3 minutes later", "outcome": true}
+    {"icon": "repeat", "label": "\"Continue the task that the usage limit interrupted.\" typed for you", "arrow": "3 minutes later", "outcome": true}
   ]},
-  "bottom_line": "Turn on /auto-resume and a session stopped by the usage limit gets continue typed into it once the limit resets, so long runs continue.",
+  "bottom_line": "Turn on /auto-resume and a session stopped by the usage limit gets \"Continue the task that the usage limit interrupted.\" typed into it once the limit resets, so long runs continue.",
   "sections": [
     {"heading": "Type /auto-resume on, off, alone, or inside a prompt", "short": "The command", "blocks": [
       {"type": "code", "title": "What to type", "code": "/auto-resume [on|off]\n/plan-tools:plan-implement-complete plan.md /auto-resume", "caption": "The first line switches it for every session, or shows its state when typed alone. The second adds it to one prompt only."},
@@ -17,7 +17,7 @@
         ["`... /auto-resume` inside a prompt", "Resume only the task that prompt starts, for example `/plan-tools:plan-implement-complete plan.md /auto-resume`. The word is removed before the prompt or command runs. The task ends at the next prompt you type without it.", "The prompt or command runs without the word."],
         ["`/auto-resume` alone", "Show whether it is on and when the next `continue` is due.", "Auto-resume is on for every session, on for the current task, or off, then Next \"continue\" at a time when one is pending."]
       ]},
-      {"type": "text", "text": "The mod types `continue` into a session that stopped on the usage limit (the 5-hour session limit or the weekly limit), once that limit resets. Long unattended runs, such as `/plan-tools:plan-implement-complete`, pick up where they stopped."},
+      {"type": "text", "text": "The mod types `Continue the task that the usage limit interrupted.` into a session that stopped on the usage limit (the 5-hour session limit or the weekly limit), once that limit resets. Long unattended runs, such as `/plan-tools:plan-implement-complete`, pick up where they stopped."},
       {"type": "text", "text": "In Claude Code's command list, `/auto-resume` is described as: Send \"continue\" when a usage limit resets: on, off, or add /auto-resume to a prompt for that task only."}
     ]},
     {"heading": "You need a mod-loading Claude Code and a claude.ai subscription", "short": "Before you start", "blocks": [
@@ -47,7 +47,7 @@
         {"title": "The main conversation hits the limit", "text": "The main conversation stops with a `rate_limit` error. Limits hit by subagents are ignored; only the main conversation's stop counts."},
         {"title": "It finds the reset time", "text": "It reads the windows Claude Code reports and takes the latest reset time among the exhausted ones. The status line shows `auto-resume at <time>`."},
         {"title": "It waits three minutes past the reset", "text": "The wait lets Claude Code's built-in auto-continue go first. If anything starts a turn before then (the built-in auto-continue or you), the pending `continue` is dropped."},
-        {"title": "It types continue", "text": "It submits `continue` as a normal prompt, and the session picks up where it stopped. A `continue` that hits the limit again schedules the next one."}
+        {"title": "It types the prompt", "text": "It submits `Continue the task that the usage limit interrupted.` as a normal prompt, and the session picks up where it stopped. A `continue` that hits the limit again schedules the next one."}
       ]},
       {"type": "stats", "items": [
         {"value": "3 min", "label": "Wait after the reset", "icon": "clock", "note": "lets the built-in auto-continue go first"},

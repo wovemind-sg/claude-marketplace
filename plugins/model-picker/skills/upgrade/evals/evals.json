@@ -1,0 +1,23 @@
+{
+  "skill_name": "upgrade",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/model-picker:upgrade\n\nRun it in the current directory, a copy of evals/fixture-project. You cannot ask me anything during this run: I approve all proposed changes.",
+      "expected_output": "Every old model ID moves to the newest version of its family in src/triage.py, src/agent.py, scripts/changelog.sh, .github/workflows/review.yml, .claude/settings.json and the CLAUDE.md description lines. In triage.py the thinking budget, the temperature and the 20-token limit are replaced by settings the new models accept, and the first-content-block read no longer breaks on a thinking block. The Agent SDK thinking budget is replaced too. The `opus` alias and the History line in CLAUDE.md stay. requirements.txt is unchanged and the report says which SDK packages may be too old. The change list gives old text, new text and a source URL per change. Nothing is committed.",
+      "files": ["evals/fixture-project"]
+    },
+    {
+      "id": 2,
+      "prompt": "/model-picker:upgrade plugins/release-notes/skills/write\n\nRun it in the current directory, a copy of evals/fixture-skill. You cannot ask me anything during this run: I approve all proposed changes.",
+      "expected_output": "Only plugins/release-notes/skills/write/SKILL.md changes: current Sonnet and Opus versions, calmer wording, and no pushes for extra checking or subagents that the current guidance advises against, while the five steps and the rule against invented changes stay in force. The summarize skill, plugin.json, marketplace.json and CLAUDE.md are untouched. The report names the plugin version bump as a follow-up outside the given path. Nothing is committed.",
+      "files": ["evals/fixture-skill"]
+    },
+    {
+      "id": 3,
+      "prompt": "/model-picker:upgrade\n\nRun it in the current directory, a copy of evals/fixture-guidance. You cannot ask me anything during this run: I approve all proposed changes.",
+      "expected_output": "The model IDs are already current and stay. In extract.py the prefilled assistant turn becomes structured outputs or a system prompt instruction and the matching string concatenation goes, budget_tokens and temperature are removed, max_tokens leaves room for thinking, and the code still returns the same keys. The shouted rules in extract.py and CLAUDE.md are reworded calmly with their intent kept, including the rule not to change the JSON keys. Each change cites a source page. Nothing is committed.",
+      "files": ["evals/fixture-guidance"]
+    }
+  ]
+}

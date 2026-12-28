@@ -1,0 +1,11 @@
+{
+  "name": "acme-tools",
+  "owner": {"name": "Acme"},
+  "plugins": [
+    {
+      "name": "release-notes",
+      "source": "./plugins/release-notes",
+      "description": "Writes and summarizes release notes."
+    }
+  ]
+}

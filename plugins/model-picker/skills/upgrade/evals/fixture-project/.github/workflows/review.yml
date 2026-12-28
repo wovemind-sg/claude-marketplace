@@ -1,0 +1,23 @@
+name: Review
+
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_MODEL: claude-opus-4-5-20251101
+    steps:
+      - uses: actions/checkout@v5
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: Review this pull request for bugs.
+          claude_args: --model claude-opus-4-5-20251101
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: claude -p "List the files this branch changes and why." --model claude-sonnet-4-5-20250929

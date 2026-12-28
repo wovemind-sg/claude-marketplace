@@ -21,7 +21,7 @@ Read the JSON in this order. In each case below, tell the user what to do and st
 
 | Result | Tell the user |
 |---|---|
-| `skill.ok` is false | "This skill needs an update", with every entry of `skill.reasons`. If `published` is newer than `installed`: run `/plugin marketplace update wovemind`, then `/reload-plugins`. If not, no fix is published yet: open an issue at https://github.com/wovemind-sg/claude-marketplace/issues. |
+| `skill.ok` is false | "This skill needs an update", with every entry of `skill.reasons`. If `published` is newer than `installed`: run `/plugin marketplace update wovemind`, then `claude plugin update model-picker@wovemind`, then `/reload-plugins`. If not, no fix is published yet: open an issue at https://github.com/wovemind-sg/claude-marketplace/issues. |
 | any other `error` | The check could not reach or read the named source, so it cannot prove that anything is current. Try again when it is reachable. |
 | `claude_code.ok` is false | Installed and latest version. Run `claude update` (or the package manager that installed it), then restart the session. The stable channel lags behind the latest version, so on that channel (`claude doctor` shows it) first switch **Auto-update channel** to latest in `/config`, or with Homebrew install the `claude-code@latest` cask instead of `claude-code`. |
 | `session_model.ok` is false | Switch with `/model` to `latest_id`. If `latest_id` is null, to any model in `latest_models`. |

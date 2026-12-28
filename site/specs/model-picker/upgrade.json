@@ -82,7 +82,7 @@
             ],
             [
               "This skill needs an update",
-              "Run `/plugin marketplace update wovemind`, then `/reload-plugins`. If no newer version is published, open an issue with the link it shows."
+              "Run `/plugin marketplace update wovemind`, then `claude plugin update model-picker@wovemind`, then `/reload-plugins`. If no newer version is published, open an issue with the link it shows."
             ],
             [
               "A page could not be reached",

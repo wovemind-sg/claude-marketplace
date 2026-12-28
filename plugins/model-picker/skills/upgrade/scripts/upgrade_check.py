@@ -5,13 +5,15 @@
   upgrade_check.py --selftest             run the built-in tests
 
   {ok,
-   claude_code:   {installed, latest, ok},
+   claude_code:   {installed, latest, stable, ok},
    session_model: {id, family, latest_id, ok},
    latest_models: [{name, id, family}],
    skill:         {installed, published, ok, reasons[]}}
 
-Top-level ok is true only when all three parts are ok. A version newer than the
-published one counts as ok (a preview build, or a local checkout of this plugin).
+Top-level ok is true only when all three parts are ok. Claude Code is ok from the
+newest stable release up (npm's "stable" tag; "latest" when there is none). A
+version newer than the published one counts as ok (a preview build, or a local
+checkout of this plugin).
 
 Exit codes: 0 the check ran (read "ok"), 2 a source could not be fetched or read
 (JSON has "error"). An unreadable models table exits 2 and also sets skill.ok to
@@ -26,7 +28,7 @@ from guide_hash import OVERVIEW, fetch, latest_models  # noqa: E402
 
 MANIFEST = SKILLS.parent / ".claude-plugin/plugin.json"
 PUBLISHED = "https://raw.githubusercontent.com/wovemind-sg/claude-marketplace/main/plugins/model-picker/.claude-plugin/plugin.json"
-NPM = "https://registry.npmjs.org/@anthropic-ai/claude-code/latest"
+NPM = "https://registry.npmjs.org/-/package/@anthropic-ai/claude-code/dist-tags"
 # mythos is known but not an upgrade target: it is for verification programs only (see pick-model's guide.md).
 SKIPPED = {"mythos"}
 FAMILIES = {"haiku", "sonnet", "opus", "fable"} | SKIPPED
@@ -71,14 +73,15 @@ def check(session_id: str, claude_version: str, installed: str, get) -> dict:
         except Exception as e:  # network, DNS, HTTP
             raise ValueError(f"{url}: {e}") from e
     try:
-        latest = json.loads(pages[NPM])["version"]
+        tags = json.loads(pages[NPM])
+        latest, stable = tags["latest"], tags.get("stable") or tags["latest"]
         published = json.loads(pages[PUBLISHED])["version"]
     except (ValueError, KeyError, TypeError) as e:
         raise ValueError(f"no version in {NPM} or {PUBLISHED}: {e!r}") from e
 
     out = {"ok": False}
-    out["claude_code"] = {"installed": claude_version, "latest": latest,
-                          "ok": version(claude_version) >= version(latest)}
+    out["claude_code"] = {"installed": claude_version, "latest": latest, "stable": stable,
+                          "ok": version(claude_version) >= version(stable)}
     reasons = []
     if version(published) > version(installed):
         reasons.append(f"model-picker {published} is published, {installed} is installed")
@@ -105,7 +108,7 @@ def selftest() -> None:
              "| Model page | [x](y) | [x](y) | [x](y) |\n"
              "| Claude API ID | `claude-fable-5-2` | `claude-opus-5-10` | `claude-haiku-5-5-20261001` |\n"
              "| Claude API alias | `a` | `b` | `c` |\n\n## All models\n| Feature | Claude Opus 4 |\n")
-    pages = {NPM: '{"version": "2.1.10"}', PUBLISHED: '{"version": "1.2.0"}', OVERVIEW: table}
+    pages = {NPM: '{"latest": "2.1.10", "stable": "2.1.8"}', PUBLISHED: '{"version": "1.2.0"}', OVERVIEW: table}
 
     def run(model="claude-fable-5-2", cc="2.1.10 (Claude Code)", installed="1.2.0", **changed):
         return check(model, cc, installed, {**pages, **{globals()[k]: v for k, v in changed.items()}}.__getitem__)
@@ -115,8 +118,10 @@ def selftest() -> None:
     assert good["latest_models"][1] == {"name": "Claude Opus 5.10", "id": "claude-opus-5-10", "family": "opus"}
 
     # Claude Code version: numeric compare, not text compare.
-    assert not run(cc="2.1.9 (Claude Code)")["claude_code"]["ok"]
-    assert not run(cc="2.1.9 (Claude Code)")["ok"]
+    assert not run(cc="2.1.7 (Claude Code)")["claude_code"]["ok"]
+    assert not run(cc="2.1.7 (Claude Code)")["ok"]
+    assert run(cc="2.1.8 (Claude Code)")["ok"], "the newest stable release is current"
+    assert not run(cc="2.1.9 (Claude Code)", NPM='{"latest": "2.1.10"}')["ok"], "no stable tag: compare with latest"
     assert run(cc="2.2.0 (Claude Code)")["ok"], "a preview build is not outdated"
 
     # Session model.

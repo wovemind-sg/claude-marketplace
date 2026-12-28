@@ -31,7 +31,7 @@ claude plugin marketplace add wovemind-sg/claude-marketplace
 
 `skills/upgrade/scripts/upgrade_check.py` runs first. The skill stops, and says what to update, unless all of these hold:
 
-- Claude Code is the newest release on the npm registry.
+- Claude Code is at least the newest stable release on the npm registry.
 - The session runs on the newest version of its model family, by the models overview.
 - The installed `model-picker` is not older than the published one, and the skill still fits Anthropic's pages. A new model family, a changed page layout or a missing page gives the alert "This skill needs an update".
 

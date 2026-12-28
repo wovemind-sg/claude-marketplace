@@ -74,7 +74,7 @@
           "rows": [
             [
               "Claude Code is outdated",
-              "Run `claude update`, then restart the session. On the stable channel, first switch **Auto-update channel** to latest in `/config`."
+              "Run `claude update`, then restart the session. The newest stable release is enough."
             ],
             [
               "The session model is outdated",
@@ -151,7 +151,7 @@
   ],
   "next_action": {
     "text": "Type `/model-picker:upgrade` in a project.",
-    "detail": "The final report lists what changed, what was skipped and why, and what could not be verified."
+    "detail": "The final report lists what changed, what was skipped and why, what could not be verified, and the checks to run yourself. It does not run the project's tests."
   },
   "sources": [
     {

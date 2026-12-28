@@ -91,6 +91,7 @@ for f in \
   plugins/design-inspiration/skills/mockup/scripts/strip_wrapper.py \
   plugins/help-me-understand/skills/help-me-understand/scripts/build_page.py \
   plugins/model-picker/skills/check-guide/scripts/guide_hash.py \
+  plugins/model-picker/skills/upgrade/scripts/upgrade_check.py \
   plugins/pre-deploy-tests/skills/run/scripts/matrix.py \
   plugins/pre-deploy-tests/skills/fix/scripts/waves.py \
   site/build.py; do

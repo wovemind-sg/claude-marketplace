@@ -1,0 +1,162 @@
+{
+  "title": "Upgrade to New Models",
+  "page_type": "how-to",
+  "gist": {
+    "kind": "chain",
+    "nodes": [
+      {
+        "icon": "flag",
+        "label": "Everything is current"
+      },
+      {
+        "icon": "search",
+        "label": "Old IDs, settings, wording",
+        "arrow": "scans your files"
+      },
+      {
+        "icon": "check-circle",
+        "label": "Files updated",
+        "arrow": "you approve",
+        "outcome": true
+      }
+    ]
+  },
+  "bottom_line": "Run it after a new Claude model or new prompting guidance. It lists every change with its source and edits only what you approve.",
+  "sections": [
+    {
+      "heading": "Choose what to upgrade with the argument",
+      "short": "Run it",
+      "blocks": [
+        {
+          "type": "code",
+          "code": "/model-picker:upgrade [global | <path>]",
+          "caption": "With no argument it upgrades the current project."
+        },
+        {
+          "type": "table",
+          "title": "What each argument covers",
+          "columns": [
+            "You type",
+            "What it upgrades"
+          ],
+          "rows": [
+            [
+              "`/model-picker:upgrade`",
+              "The current project: `CLAUDE.md`, skills, commands, agents, `.claude` settings, code that uses the Claude API or Agent SDK, and `claude` calls in scripts and CI files."
+            ],
+            [
+              "`/model-picker:upgrade global`",
+              "Your settings, `CLAUDE.md` and docs in `~/.claude`, and the skills, agents and commands you wrote there."
+            ],
+            [
+              "`/model-picker:upgrade plugins/explain`",
+              "Only that file or folder. Changes needed elsewhere are reported."
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "It needs Python 3 and network access to platform.claude.com, code.claude.com, registry.npmjs.org and raw.githubusercontent.com."
+        }
+      ]
+    },
+    {
+      "heading": "It stops unless everything is current",
+      "short": "Before it runs",
+      "blocks": [
+        {
+          "type": "table",
+          "title": "What stops it and what to do",
+          "columns": [
+            "It says",
+            "What you do"
+          ],
+          "rows": [
+            [
+              "Claude Code is outdated",
+              "Run `claude update`, then restart the session. The newest stable release is enough."
+            ],
+            [
+              "The session model is outdated",
+              "Switch with `/model` to the version it names. If your stable release does not offer it, pick another current model, or switch **Auto-update channel** to latest in `/config`, update and restart."
+            ],
+            [
+              "This skill needs an update",
+              "Run `/plugin marketplace update wovemind`, then `claude plugin update model-picker@wovemind`, then `/reload-plugins`. If no newer version is published, open an issue with the link it shows."
+            ],
+            [
+              "A page could not be reached",
+              "Try again when you are online."
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "It also runs `claude doctor`. If that cannot run by itself, it asks you to run `/doctor` and tell it the result."
+        }
+      ]
+    },
+    {
+      "heading": "You approve the list before any edit",
+      "short": "Approve",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Each proposed change shows the old text, the new text and the Anthropic page that calls for it, grouped by file."
+        },
+        {
+          "type": "table",
+          "title": "Your three choices",
+          "columns": [
+            "Choice",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Apply all",
+              "Every listed change is made."
+            ],
+            [
+              "Choose per group",
+              "You decide group by group."
+            ],
+            [
+              "Apply none",
+              "You keep the list as a report. No file changes."
+            ]
+          ]
+        },
+        {
+          "type": "cards",
+          "cards": [
+            {
+              "title": "Changed",
+              "state": "good",
+              "text": "Model IDs, settings, parameters newer models reject, and prompt wording. It lists your project's own checks for you to run."
+            },
+            {
+              "title": "Reported only",
+              "state": "info",
+              "text": "SDK package versions, linked third-party skills, plugin cache copies, and old names kept as history."
+            },
+            {
+              "title": "Never done",
+              "state": "bad",
+              "text": "It does not commit. You review the diff first."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "next_action": {
+    "text": "Type `/model-picker:upgrade` in a project.",
+    "detail": "The final report lists what changed, what was skipped and why, what could not be verified, and the checks to run yourself. It does not run the project's tests."
+  },
+  "sources": [
+    {
+      "label": "model-picker on GitHub",
+      "url": "https://github.com/wovemind-sg/claude-marketplace/tree/main/plugins/model-picker"
+    }
+  ]
+}

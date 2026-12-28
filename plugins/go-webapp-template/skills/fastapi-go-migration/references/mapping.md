@@ -99,7 +99,7 @@ The two templates were designed as mirrors — same env var names, same cookie s
 | Python | Go |
 |---|---|
 | `render_prompt("name", **ctx)` | `s.AI.RenderPrompt("name", data)` — `data` is a struct or `map[string]any`; prompt files become `text/template` (see `templates.md`, same table minus escaping) |
-| `invoke_ai_model(*messages, system_prompt_name=, prompt_context=, model=, temperature=, **extra)` | `s.AI.Invoke(ctx, []ai.Message{...}, ai.Options{SystemPromptName:, PromptContext:, Model:, Temperature:, Extra: map[string]any{...}})` |
+| `invoke_ai_model(*messages, system_prompt_name=, prompt_context=, model=, **extra)` | `s.AI.Invoke(ctx, []ai.Message{...}, ai.Options{SystemPromptName:, PromptContext:, Model:, Extra: map[string]any{...}})`. A `temperature=` argument goes into `Extra` only when the app's model is not a current Claude model; otherwise drop it |
 | `get_ai_response(...)` → `str` | `s.AI.GetResponse(ctx, msgs, opts)` |
 | `get_ai_json_response(...)` → `dict` | `s.AI.GetJSONResponse(ctx, msgs, opts)` → `map[string]any`; decode into a typed struct afterwards if the handler reads specific keys |
 | `dict(role="user", content=x)` | `ai.Message{Role: "user", Content: x}` |

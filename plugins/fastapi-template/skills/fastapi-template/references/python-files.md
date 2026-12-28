@@ -248,7 +248,6 @@ async def invoke_ai_model(
     system_prompt_name=None,
     prompt_context=None,
     model="anthropic/claude-haiku-5.5",
-    temperature=0,
     **extra_model_kwargs,
 ):
     if system_prompt_name is not None:
@@ -261,7 +260,6 @@ async def invoke_ai_model(
         response = client.chat.send(
             messages=list(messages),
             model=model,
-            temperature=temperature,
             **extra_model_kwargs,
         )
         logger.debug(f"Response usage: {response.usage}")
@@ -281,7 +279,7 @@ async def get_ai_response(*messages, **kwargs) -> str:
 
 
 async def get_ai_json_response(*messages, **kwargs) -> dict:
-    content = await get_ai_response(*messages, top_p=1, **kwargs)
+    content = await get_ai_response(*messages, **kwargs)
     start = content.find("{")
     end = content.rfind("}")
     if start != -1 and end != -1:

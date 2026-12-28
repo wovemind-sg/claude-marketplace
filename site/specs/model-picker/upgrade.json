@@ -78,7 +78,7 @@
             ],
             [
               "The session model is outdated",
-              "Switch with `/model` to the version it names."
+              "Switch with `/model` to the version it names. If your stable release does not offer it, pick another current model, or switch **Auto-update channel** to latest in `/config`, update and restart."
             ],
             [
               "This skill needs an update",
@@ -132,7 +132,7 @@
             {
               "title": "Changed",
               "state": "good",
-              "text": "Model IDs, settings, parameters newer models reject, and prompt wording. Your project's own checks run afterwards."
+              "text": "Model IDs, settings, parameters newer models reject, and prompt wording. It lists your project's own checks for you to run."
             },
             {
               "title": "Reported only",

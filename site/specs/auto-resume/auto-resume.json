@@ -5,9 +5,9 @@
     {"icon": "code", "label": "Type /auto-resume on"},
     {"icon": "pause", "label": "Usage limit stops session", "arrow": "later"},
     {"icon": "clock", "label": "The limit resets", "arrow": "wait"},
-    {"icon": "repeat", "label": "\"Continue the task that the usage limit interrupted.\" typed for you", "arrow": "3 minutes later", "outcome": true}
+    {"icon": "repeat", "label": "told to continue", "arrow": "3 minutes later", "outcome": true}
   ]},
-  "bottom_line": "Turn on /auto-resume and a session stopped by the usage limit gets \"Continue the task that the usage limit interrupted.\" typed into it once the limit resets, so long runs continue.",
+  "bottom_line": "With /auto-resume on, a session stopped by the usage limit is told to continue once the limit resets, so long runs continue.",
   "sections": [
     {"heading": "Type /auto-resume on, off, alone, or inside a prompt", "short": "The command", "blocks": [
       {"type": "code", "title": "What to type", "code": "/auto-resume [on|off]\n/plan-tools:plan-implement-complete plan.md /auto-resume", "caption": "The first line switches it for every session, or shows its state when typed alone. The second adds it to one prompt only."},

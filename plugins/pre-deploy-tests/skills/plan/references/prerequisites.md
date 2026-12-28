@@ -6,7 +6,7 @@ Find each need from the code the item touches: environment and config reads, fea
 
 ## Tools come first
 
-Meet each need yourself before you ask the user anything. Use every tool the session has, without waiting to be told which: CLIs on the machine (`railway`, `gh`, `stripe`, `gcloud`, `wrangler`), MCP servers and skills (Railway, Google, Cloudflare, Stripe and the like). Find them in the skill list and with tool search.
+Meet each need yourself before you ask the user anything. Use whichever of the session's tools can look the need up or run its check, without waiting to be told which: CLIs on the machine (`railway`, `gh`, `stripe`, `gcloud`, `wrangler`), MCP servers and skills (Railway, Google, Cloudflare, Stripe and the like). Find them in the skill list and with tool search.
 
 - **Read-only, run without asking:** list or read variables and key names of a service, look up an OAuth client and its redirect URIs, list DNS records and Turnstile widgets, check a webhook endpoint, list test keys, check service status, read the app's own config files.
 - **Write or modify, show to the user first:** set or change a variable, add a redirect URI, create a key, widget, tunnel or webhook, change DNS, restart or redeploy a service. Never run one without the approval step in the skill.

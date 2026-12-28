@@ -885,8 +885,8 @@ func (c *Client) Invoke(ctx context.Context, messages []Message, opts Options) (
 		messages = append([]Message{{Role: "system", Content: system}}, messages...)
 	}
 	body := map[string]any{
-		"model":       opts.Model,
-		"messages":    messages,
+		"model":    opts.Model,
+		"messages": messages,
 	}
 	for k, v := range opts.Extra {
 		body[k] = v

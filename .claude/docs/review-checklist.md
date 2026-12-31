@@ -41,7 +41,7 @@ Before opening pull request, confirm every item:
 
 - Write `description` frontmatter as complete sentence explaining *when* Claude should use skill. Claude relies on it for auto-invocation.
 - Write instructions in imperative second-person voice ("Do X", "Return Y"), not descriptive.
-- Use `disable-model-invocation: true` when skill should not trigger extra model calls internally.
+- Use `disable-model-invocation: true` when only user should start skill (e.g. it has side effects).
 - Use `$ARGUMENTS` for dynamic input; document expected argument format in `README.md`.
 - Scope skills narrow — "Write a technical post-mortem" useful; "Write anything" not.
 

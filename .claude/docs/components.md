@@ -27,9 +27,9 @@ When reviewing code, check for:
 Be concise and actionable.
 ```
 
-YAML frontmatter `description` critical — Claude uses it to decide when to auto-invoke skill. `disable-model-invocation: true` flag stops Claude calling model on own within skill.
+YAML frontmatter `description` critical — Claude uses it to decide when to auto-invoke skill. `disable-model-invocation: true` stops Claude loading skill on its own; user must type `/name`.
 
-Only valid frontmatter keys: `name`, `description`, `argument-hint`, `compatibility`, `context`, `disable-model-invocation`, `license`, `metadata`, `user-invocable`. Fields like `allowed-tools` (Claude.ai / API convention, not this repo's) silently ignored or flagged by editor.
+`SKILL.md` frontmatter: valid keys listed at https://code.claude.com/docs/en/skills.md#frontmatter-reference (includes `allowed-tools`, `model`, `effort`). Unknown keys silently ignored.
 
 Skills accept user input via `$ARGUMENTS` placeholder:
 
@@ -80,17 +80,19 @@ Hooks live in `hooks/hooks.json`, run at specific points in Claude Code workflow
 
 ```json
 {
-  "PostToolUse": [
-    {
-      "matcher": "Write|Edit",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "${CLAUDE_PLUGIN_ROOT}/scripts/validate.sh"
-        }
-      ]
-    }
-  ]
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/validate.sh\""
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 

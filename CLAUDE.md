@@ -148,7 +148,7 @@ Any of these that changes how a skill/command is used also updates its website s
 
 - **Do not set `version` in both `plugin.json` and marketplace entry.** `plugin.json` always wins silently, masks marketplace value.
 - Use `skills/<name>/SKILL.md` for new skills, not `commands/`.
-- `SKILL.md` frontmatter: only valid keys `name`, `description`, `argument-hint`, `compatibility`, `context`, `disable-model-invocation`, `license`, `metadata`, `user-invocable`. Others (e.g. `allowed-tools`) silently ignored or flagged. `description` = full sentence saying *when* to use — drives auto-invocation.
+- `SKILL.md` frontmatter: valid keys listed at https://code.claude.com/docs/en/skills.md#frontmatter-reference (includes `allowed-tools`, `model`, `effort`). Unknown keys silently ignored. `description` = full sentence saying *when* to use — drives auto-invocation.
 - Always use `${CLAUDE_PLUGIN_ROOT}` in hook + MCP paths (plugin runs from cache, hardcoded paths break). `${CLAUDE_PLUGIN_DATA}` for state surviving updates.
 - Never commit secrets — env var references only, documented in plugin `README.md`.
 

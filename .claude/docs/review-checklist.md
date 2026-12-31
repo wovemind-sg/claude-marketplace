@@ -49,7 +49,7 @@ Before opening pull request, confirm every item:
 
 - Always use `${CLAUDE_PLUGIN_ROOT}` in hook + MCP server configs for bundled files — plugin copied to cache location on install, hardcoded paths break.
 - Use `${CLAUDE_PLUGIN_DATA}` for state/data persisting across plugin updates.
-- Validate `hooks/hooks.json` carefully — JSON syntax error blocks entire plugin from loading.
+- Validate `hooks/hooks.json` carefully — JSON syntax error loses every hook in that file (plugin itself still loads).
 - Keep MCP server binaries inside plugin directory so they copy to cache with everything else.
 - Never put component directories (`skills/`, `agents/`, `hooks/`, etc.) inside `.claude-plugin/` — only `plugin.json` belongs there.
 

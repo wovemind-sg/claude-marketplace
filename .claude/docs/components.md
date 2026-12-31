@@ -15,7 +15,6 @@ Skill names namespaced to plugin: skill at `skills/hello/SKILL.md` in plugin `my
 ```markdown
 ---
 description: Reviews code for best practices and potential issues. Use when reviewing code, checking PRs, or analysing code quality.
-disable-model-invocation: true
 ---
 
 When reviewing code, check for:
@@ -76,7 +75,7 @@ Reference agents in marketplace entry:
 
 ## Hooks
 
-Hooks live in `hooks/hooks.json`, run at specific points in Claude Code workflow (e.g. after tool use, before commit).
+Hooks live in `hooks/hooks.json`, run at specific points in Claude Code workflow (e.g. before or after a tool call).
 
 ```json
 {
@@ -98,7 +97,7 @@ Hooks live in `hooks/hooks.json`, run at specific points in Claude Code workflow
 
 Use `${CLAUDE_PLUGIN_ROOT}` to reference files in plugin's installed location. Use `${CLAUDE_PLUGIN_DATA}` for state surviving plugin updates.
 
-Malformed `hooks/hooks.json` blocks entire plugin from loading — always validate JSON before commit.
+Malformed `hooks/hooks.json` loses every hook in that file (plugin itself still loads) — always validate before commit.
 
 ---
 

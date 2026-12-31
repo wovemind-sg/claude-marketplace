@@ -1,6 +1,6 @@
 # Wovemind Claude Code plugins
 
-Browse the catalog, with a how-to page for every skill and command: **https://marketplace.wovemind.com/**
+Browse the catalog, with a how-to page for every skill and command: **https://marketplace.webbie.wovemind.com/**
 
 ```bash
 claude plugin marketplace add wovemind-sg/claude-marketplace

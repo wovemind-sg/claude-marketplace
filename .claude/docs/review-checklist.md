@@ -41,7 +41,7 @@ Before opening pull request, confirm every item:
 
 - Write `description` frontmatter as complete sentence explaining *when* Claude should use skill. Claude relies on it for auto-invocation.
 - Write instructions in imperative second-person voice ("Do X", "Return Y"), not descriptive.
-- Use `disable-model-invocation: true` when skill should not trigger extra model calls internally.
+- Use `disable-model-invocation: true` when only user should start skill (e.g. it has side effects).
 - Use `$ARGUMENTS` for dynamic input; document expected argument format in `README.md`.
 - Scope skills narrow — "Write a technical post-mortem" useful; "Write anything" not.
 
@@ -49,7 +49,7 @@ Before opening pull request, confirm every item:
 
 - Always use `${CLAUDE_PLUGIN_ROOT}` in hook + MCP server configs for bundled files — plugin copied to cache location on install, hardcoded paths break.
 - Use `${CLAUDE_PLUGIN_DATA}` for state/data persisting across plugin updates.
-- Validate `hooks/hooks.json` carefully — JSON syntax error blocks entire plugin from loading.
+- Validate `hooks/hooks.json` carefully — JSON syntax error loses every hook in that file (plugin itself still loads).
 - Keep MCP server binaries inside plugin directory so they copy to cache with everything else.
 - Never put component directories (`skills/`, `agents/`, `hooks/`, etc.) inside `.claude-plugin/` — only `plugin.json` belongs there.
 

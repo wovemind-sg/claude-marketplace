@@ -15,7 +15,6 @@ Skill names namespaced to plugin: skill at `skills/hello/SKILL.md` in plugin `my
 ```markdown
 ---
 description: Reviews code for best practices and potential issues. Use when reviewing code, checking PRs, or analysing code quality.
-disable-model-invocation: true
 ---
 
 When reviewing code, check for:
@@ -27,9 +26,9 @@ When reviewing code, check for:
 Be concise and actionable.
 ```
 
-YAML frontmatter `description` critical — Claude uses it to decide when to auto-invoke skill. `disable-model-invocation: true` flag stops Claude calling model on own within skill.
+YAML frontmatter `description` critical — Claude uses it to decide when to auto-invoke skill. `disable-model-invocation: true` stops Claude loading skill on its own; user must type `/name`.
 
-Only valid frontmatter keys: `name`, `description`, `argument-hint`, `compatibility`, `context`, `disable-model-invocation`, `license`, `metadata`, `user-invocable`. Fields like `allowed-tools` (Claude.ai / API convention, not this repo's) silently ignored or flagged by editor.
+`SKILL.md` frontmatter: valid keys listed at https://code.claude.com/docs/en/skills.md#frontmatter-reference (includes `allowed-tools`, `model`, `effort`). Unknown keys silently ignored.
 
 Skills accept user input via `$ARGUMENTS` placeholder:
 
@@ -76,27 +75,29 @@ Reference agents in marketplace entry:
 
 ## Hooks
 
-Hooks live in `hooks/hooks.json`, run at specific points in Claude Code workflow (e.g. after tool use, before commit).
+Hooks live in `hooks/hooks.json`, run at specific points in Claude Code workflow (e.g. before or after a tool call).
 
 ```json
 {
-  "PostToolUse": [
-    {
-      "matcher": "Write|Edit",
-      "hooks": [
-        {
-          "type": "command",
-          "command": "${CLAUDE_PLUGIN_ROOT}/scripts/validate.sh"
-        }
-      ]
-    }
-  ]
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/validate.sh\""
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
 Use `${CLAUDE_PLUGIN_ROOT}` to reference files in plugin's installed location. Use `${CLAUDE_PLUGIN_DATA}` for state surviving plugin updates.
 
-Malformed `hooks/hooks.json` blocks entire plugin from loading — always validate JSON before commit.
+Malformed `hooks/hooks.json` loses every hook in that file (plugin itself still loads) — always validate before commit.
 
 ---
 

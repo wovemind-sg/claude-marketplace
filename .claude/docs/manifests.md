@@ -107,7 +107,7 @@ Each `plugins` array entry may include any `plugin.json` field, plus marketplace
 | `Plugin name "x" is reserved` | Name starts with `claude-` etc. | Rename for what it does |
 | `Path contains ".."` | Source path escapes repo root | Use only `./`-relative paths |
 | `YAML frontmatter failed to parse` | Bad YAML in `SKILL.md` | Fix frontmatter block |
-| `Invalid JSON syntax` in hooks.json | Malformed hooks file | Fix JSON — malformed file blocks entire plugin |
+| `Invalid JSON syntax` in hooks.json | Malformed hooks file | Fix JSON — until then plugin loads without hooks in that file |
 
 ### Common validation warnings
 
